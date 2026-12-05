@@ -59,7 +59,7 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
     const cfg = n => Object.assign(G.cfgForDay(n), { dnsTo: G.dnsForDay(n).type === 'ALIAS' ? 'edge' : 'server' });
     for (let n = 1; n <= G.lastDay; n++) { const a = D[n].check(cfg(n)), b = D[n].check(cfg(n + 1)); if (a.ok || !b.ok || !a.why || !b.lines.length) out.push(n + ':' + a.ok + '/' + b.ok); }
     return out; });
-  ok('全24日：朝の設定では防げず、正解を入れると防げる' + (plan.length ? '（' + plan.join(' ') + '）' : ''), plan.length === 0);
+  ok('全25日：朝の設定では防げず、正解を入れると防げる' + (plan.length ? '（' + plan.join(' ') + '）' : ''), plan.length === 0);
   await p.close();
 
   // 3b) 一般のプレイヤー：全部クリアするまで、一覧に「エンディング」は出ない

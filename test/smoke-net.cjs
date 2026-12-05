@@ -1,6 +1,7 @@
 // 通信タブの通し確認（全25日）：攻撃の再生 → 対策 → 「防げたか確かめる」→ クリア。
 // 各日の対策画面は通らず、設定（cfg）を直接そろえて、通信タブの表示と進行だけを確かめる（対策画面の操作は smoke.cjs・smoke-infra.cjs）。
 //   node test/smoke-net.cjs <index.html のあるフォルダ または URL> <スクショの出力先> [日,日,...]
+if(process.argv[4]&&process.argv[4].split(',').map(Number).some(n=>!Number.isInteger(n)||n<1||n>25)){console.error('存在しない日が指定されました:',process.argv[4]);process.exit(1);}
 const { chromium } = require('playwright');
 const path = require('path');
 const DIR = process.argv[2], OUT = process.argv[3], ONLY = process.argv[4] ? process.argv[4].split(',').map(Number) : null;
