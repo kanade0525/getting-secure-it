@@ -734,7 +734,7 @@ const chapterOf=d=>(GD.chapters.find(c=>d>=c.from&&d<=c.to)||GD.chapters[0]).n;
 const KEY='gsi-demo-v2';
 const SERVER_IP='203.0.113.24',EDGE_HOST='pixeldo-edge.eews-cdn.example';   // お店のサーバー／12日目に作る入口（CDN）のアドレス（IPアドレスではなく名前）
 // 良えWS・おなまえや.comの設定（12日目〜）。どれも管理画面で、あとから何度でも変えられる
-const freshInf=()=>({edge:false,cache:false,wafSignup:'allow',wafLogin:'0',wafRate:'0',wafDecode:false,bot:'off',crawler:'allow',size:'s',fwWeb:'any',fwSsh:'any',fwOut:'any',patched:false,autoPatch:false,csp:'none',keyRotated:false,regLock:false,reg2fa:false,dnsFreeze:false,alarmOut:false,dbNet:'public',nat:false,privRoute:'none',dbSg:'any'});
+const freshInf=()=>({edge:false,cache:false,wafSignup:'allow',wafLogin:'0',wafRate:'0',wafDecode:false,bot:'off',crawler:'allow',size:'s',fwWeb:'any',fwSsh:'any',fwOut:'any',fwOutDb:'allow',cspScope:'checkout',patched:false,autoPatch:false,csp:'none',keyRotated:false,regLock:false,reg2fa:false,dnsFreeze:false,alarmOut:false,dbNet:'public',nat:false,privRoute:'none',dbSg:'any'});
 const TAKEN=['shop','pixel','store','zakka','retro','example','google','amazon','rakuten','yahoo'];
 const TLDS={'.com':'¥1,480／年','.jp':'¥3,980／年','.shop':'¥980／年'};
 const fresh=()=>({day:0,phase:'intro',tab:'shop',voices:[],badge:{},cart:0,last:null,chatLog:[],shopQ:'',shopRes:null,seenLeak:false,orderPrice:null,orderQty:null,buyQty:1,orderRes:null,seenTamper:false,reviewQ:'',reviewRes:null,seenXss:false,storeRes:null,seenStore:false,csrfRes:null,seenCsrf:false,idorRes:null,idorId:null,seenIdor:false,couponRes:null,seenCoupon:false,sessionRes:null,seenSession:false,botRes:null,seenBot:false,bruteN:0,bruteRes:null,seenBrute:false,dosRes:null,seenDos:false,wafRes:null,wafEnc:false,seenWaf:false,vulnShown:false,seenVuln:false,skimRes:null,seenSkim:false,keyRes:null,seenKey:false,domRes:null,seenDom:false,exfilRes:null,seenExfil:false,scrapeRes:null,seenScrape:false,fwRes:null,seenFw:false,dbRes:null,seenDb:false,step:null,traps:[],trapsFrom:0,saidEdge:false,rev:4,cleared:-1,domain:null,ds:null,whois:false,dnsOk:false,dnsVal:'',dnsMsg:'',
@@ -1981,8 +1981,8 @@ function cloudFwHTML(){
     <div class="row"><label class="desc" for="inf-fwSsh">SSH（22番）<span class="note">サーバーの管理用ログイン</span></label>${infSel('fwSsh',[['any','すべての相手'],['port','すべての相手（番号を2222に変える）'],['admin','管理者のIPアドレスだけ']])}</div></div>`;
   if(S.day>=18)h+=`<div class="sec"${S.day===18&&S.phase!=='clear'?' data-focus':''}><h3>shop-db-01 のインバウンド</h3>${intro('データベース（shop-db-01）が、どこからの接続を受け付けるかを決めます。セキュリティグループ：sg-db（shop-server-01 は sg-web）')}
     <div class="row"><label class="desc" for="inf-dbSg">PostgreSQL（5432番）<span class="note">お店のデータベース</span></label>${infSel('dbSg',[['any','すべての相手（0.0.0.0/0）'],['vpc','VPCの中すべて（10.0.0.0/16）'],['web','sg-web からだけ']])}</div></div>`;
-  if(S.day>=25)h+=`<div class="sec"><h3>アウトバウンド（出ていく通信）</h3>${intro('shop-server-01 と shop-db-01 から、外のどこへ接続してよいかを決めます（sg-web・sg-db の両方に入れます）。宛先は、名前から引いたIPアドレスで登録します。')}
-    <div class="row"><label class="desc" for="inf-fwOut">宛先<span class="note">許可リスト：決済サービス（api.payments.example）・メール（smtp.mail.example）・OSの更新（archive.ubuntu.com・security.ubuntu.com）・証明書の自動更新（認証局のACME）・バックアップの保管先</span></label>${infSel('fwOut',[['any','すべて許可'],['allow','許可リストの宛先だけ'],['none','すべて拒否']])}</div></div>`;
+  if(S.day>=25)h+=`<div class="sec"><h3>アウトバウンド（出ていく通信）</h3>${intro('サーバーごとに、外のどこへ接続してよいかを決めます。宛先はドメイン名で指定します（IPアドレスで絞ると、相手のIP変更に追随できません）。')}
+    <div class="row"><label class="desc" for="inf-fwOut">宛先<span class="note">許可リスト：決済サービス（api.payments.example）・メール（smtp.mail.example）・OSの更新（archive.ubuntu.com・security.ubuntu.com）・証明書の自動更新（認証局のACME）・バックアップの保管先</span></label>${infSel('fwOut',[['any','すべて許可'],['allow','許可リストの宛先だけ'],['none','すべて拒否']])}</div><div class="row"><label class="desc" for="inf-fwOutDb">shop-db-01 の宛先<span class="note">許可リスト：OSの更新・バックアップの保管先だけ（決済・メールは不要）</span></label>${infSel('fwOutDb',[['any','すべて許可'],['allow','許可リストの宛先だけ'],['none','すべて拒否']])}</div></div>`;
   return h;
 }
 // VPC：お店のネットワーク。サブネット（区画）ごとに、置いたサーバーと、外への道（ルート表）が決まる。18日目〜
@@ -2029,9 +2029,9 @@ function cloudVpcHTML(){
 function cloudSecretHTML(){
   const c=S.cfg,i=c.inf,inCode=c.code.apikey!=='server';
   let h=`<div class="sec"><h3>シークレット</h3>${intro('APIキーやパスワードなど、外に出してはいけない値を、サーバー側で保管します。')}
-    <div class="row"><div class="desc">PAY_API_KEY<span class="note">決済サービスのAPIキー　${i.keyRotated?'sk_live_c71e…':'sk_live_9f2a…'}</span></div><span class="small msg-ok">有効</span></div>
+    <div class="row"><div class="desc">PAY_API_KEY<span class="note">決済サービスの秘密キー（値は表示しません）</span></div><span class="small msg-ok">有効</span></div>
     <div class="row"><div class="desc">最後に読み出された日時<span class="note">${inCode?'読み出されたことはありません':'今日　shop-server-01'}</span></div></div>
-    <div class="row"><div class="desc">最後に入れ替えた日<span class="note">${i.keyRotated?'今日（以前の値 sk_live_9f2a… から）':'入れ替えたことはありません（作成から95日）'}</span></div></div>`;
+    <div class="row"><div class="desc">最後に入れ替えた日<span class="note">${i.keyRotated?'今日':'入れ替えたことはありません（作成から95日）'}</span></div></div>`;
   if(!i.keyRotated)h+=`<div class="row"><div class="desc">値を入れ替える<span class="note">新しい値を保管します。古いキーを使えなくするのは、キーを発行した決済サービスの側です</span></div><button class="btn primary" data-act="keyRotate">新しいキーに入れ替える</button></div>`;
   if(S.day===23&&!demoOff())cNotes.push(i.keyRotated?note('解説：入れ替えた','<p>決済サービスの管理画面で古いキーを失効させ、発行し直した新しいキーを、ここに保管した。前に拾われたキーは、もう使えない。</p>','ok')
     :note('解説：キーの入れ替えは2か所','<p>まず決済サービスの管理画面で、漏れたキーを失効させ、新しいキーを発行する。その新しいキーを、ここ（シークレット）に保管する。ここのボタンで、その2つをまとめて行う。</p>'));
@@ -2090,7 +2090,7 @@ function cloudNetHTML(){
       <div class="row"><div class="desc">HSTS（HTTPSだけで開くよう記憶させる）<span class="note">${c.https?(c.redirect?'Strict-Transport-Security ヘッダーを返します':'ヘッダーは返せます。転送もあった方が安全です'):'HTTPSを先に有効にしてください'}</span></div>${sw('hsts',c.hsts,!c.https)}</div>
       <div class="row"><label class="desc" for="hstsAge">記憶させる期間（max-age）</label>
       <select id="hstsAge" data-act="hstsAge" ${c.hsts?'':'disabled'}>${[['300','5分'],['86400','1日'],['31536000','1年']].map(([v,n])=>`<option value="${v}" ${c.hstsAge===v?'selected':''}>${n}</option>`).join('')}</select></div>
-      ${d>=22?`<div class="row"><label class="desc" for="inf-csp">CSP（読み込み元と送り先を絞る）<span class="note">Content-Security-Policy ヘッダー。ブラウザが、許可した場所以外のスクリプトを動かさず、送信もしません</span></label>${infSel('csp',[['none','付けない'],['allow','お店と決済サービスだけ許可'],['strict','お店だけ許可']])}</div>`:''}</div>`;
+      ${d>=22?`<div class="row"><label class="desc" for="inf-csp">CSP（読み込み元と送り先を絞る）<span class="note">Content-Security-Policy ヘッダー。ブラウザが、許可した場所以外のスクリプトを動かさず、送信もしません</span></label>${infSel('csp',[['none','付けない'],['allow','お店と決済サービスだけ許可'],['strict','お店だけ許可']])}</div><div class="row"><label class="desc" for="inf-cspScope">CSPをかける範囲<span class="note">script-src（読み込み先）と connect-src（送り先）を絞ります</span></label>${infSel('cspScope',[['checkout','決済ページだけ'],['site','サイト全体']])}</div>`:''}</div>`;
   }
   return h;
 }
