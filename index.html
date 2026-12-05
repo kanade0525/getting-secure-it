@@ -1207,6 +1207,8 @@ function idorBrowserHTML(){
 function resetDemoRes(){S.shopRes=null;S.reviewQ='';S.reviewRes=null;S.storeRes=null;S.csrfRes=null;S.idorRes=null;S.idorId=null;S.couponRes=null;S.sessionRes=null;S.orderRes=null;S.botRes=null;S.bruteN=0;S.bruteRes=null;S.dosRes=null;S.wafRes=null;S.wafEnc=false;S.vulnShown=false;S.skimRes=null;S.keyRes=null;S.domRes=null;S.exfilRes=null;S.scrapeRes=null;S.fwRes=null;S.dbRes=null;}
 /* --- 第3章 防壁編（サイトタブに出るもの）。ページの中＝お店のフォーム／外＝再現ボタンと結果 ---
    対策は良えWSの設定（c.inf）。入口（CDN）の設定は、ドメインが入口を向いているときだけ効く（edgeOn） */
+// デモ結果と本判定（check）を一致させる：攻撃は止まっても不足があれば、その理由を出す
+function demoGap(){try{const d=DAYS[S.day];if(!d||!d.check)return '';const r=d.check(CFG());return r.ok?'':note('まだ不足','<p>'+esc(r.why||'まだ条件がそろっていない')+'</p>');}catch(e){return '';}}
 function signupDemo(){
   const mode=edgeOn()?S.cfg.inf.wafSignup:'allow',r=S.botRes;
   const page=mode==='block'
@@ -1252,7 +1254,7 @@ function wafDemoHTML(){
   const fixed=S.cfg.code.defense==='layered',enc=!!S.wafEnc,r=S.wafRes;
   const PLAIN="' OR '1'='1",ENC='\\u0027 OR \\u00271\\u0027=\\u00271';
   if(r)cNotes.push(r.pass
-    ?(fixed?note('結果','<p><b>WAFは通過したが、コードで止まった</b></p><p>お問い合わせフォームが入力を値として扱うので、届いても実行されない</p>','ok')
+    ?(r.noEdge?note('結果','<p><b>入口を通っていない</b></p><p>ドメインが入口を向いていないので、WAFには届いていない。サーバーへ直接届く</p>','danger'):fixed?note('結果','<p><b>WAFは通過したが、コードで止まった</b></p><p>お問い合わせフォームが入力を値として扱うので、届いても実行されない</p>','ok')
            :note('結果','<p><b>WAFを通過して届いた</b></p><p>WAF頼みだと、書き方を変えられると素通りする</p>','danger'))
     :note('結果',r.enc?'<p><b>WAFがブロック</b></p><p>デコードして元の形に戻してから検査したので、書き換えても見抜けた</p>':'<p><b>WAFがブロック</b></p><p>既知の型は止められた（でも書き方を変えると……？）</p>','ok'));
   cNotes.push(note('再現：お問い合わせフォームの注文番号に、攻撃を入れて送る',`<div class="dbdump"><div>「${esc(enc?ENC:PLAIN)}」${enc?'（JSONの書き方。お店のプログラムは「\'」に戻して読む）':'（そのまま）'}</div></div>
@@ -1266,7 +1268,7 @@ function scrapeDemoHTML(){
   if(demoOff())return '';
   const fixed=edgeOn()&&S.cfg.inf.bot==='challenge',r=S.scrapeRes;
   if(r)cNotes.push(r.all?note('結果',`<p><b>全240点の商品を取得できた</b></p><p>${r.ua?'ふつうのブラウザの名前を名乗っただけで、すべて通った。':''}写真・説明・値段を丸ごと集められる。そっくりの偽サイトも作れてしまう</p>`,'danger')
-    :note('結果',`<p><b>${r.got}件で止まった</b></p><p>入口がボットと判定して、ブラウザかどうかの確認を出した</p>`,'ok'));
+    :note('結果',`<p><b>${r.got}件で止まった</b></p><p>入口がボットと判定して、ブラウザかどうかの確認を出した</p>`,S.cfg.inf.crawler==='block'?'':'ok'));if(r&&!r.all)cNotes.push(demoGap());
   cNotes.push(note('再現：商品ページを集める','<p>プログラムで、商品ページを番号順に全部取りに行きます。</p><div class="acts"><button class="btn primary" data-act="scrapeRun">全商品のページを自動で集められたらどうなるか見る</button></div>'));
   const row=(n,ok)=>`<div class="wafrow ${ok?'pass':'block'}"><b>${ok?'通過':'ブロック'}</b><code>198.51.100.77　GET /items/${n}${ok?'':'　ボットと判定'}</code></div>`;
   const gap=t=>`<p class="small muted" style="padding:2px 12px;margin:0">${t}</p>`;
@@ -1280,7 +1282,7 @@ function fwLogHTML(){
   if(demoOff())return '';
   const ssh=S.cfg.inf.fwSsh||'any',fixed=ssh==='admin',r=S.fwRes;
   if(r)cNotes.push(r.open?note('結果',`<p><b>1,000回試しても止まらない</b></p><p>${ssh==='port'?'番号を2222に変えても、開いている番号を順番に探せば見つかる。':''}サーバーに直接つなげるので、入口のレート制限もボットの判定もかからない。弱いパスワードなら、いつか当たる</p>`,'danger')
-    :note('結果','<p><b>つながらない</b></p><p>ファイアウォールが、管理者以外からの接続を捨てる。ログインを試すことすらできない</p>','ok'));
+    :note('結果','<p><b>つながらない</b></p><p>ファイアウォールが、管理者以外からの接続を捨てる。ログインを試すことすらできない</p>',S.cfg.inf.fwWeb==='edge'?'ok':''));if(r&&!r.open)cNotes.push(demoGap());
   cNotes.push(note('再現：サーバーに直接つなぐ',`<p>入口（CDN）を通らず、サーバーのIPアドレス ${SERVER_IP} に直接つないで、管理用ログイン（SSH）を試し続けます。</p><div class="acts"><button class="btn primary" data-act="fwTry">サーバーに直接つながれたらどうなるか見る</button></div>`));
   // ターミナルに出るのは、本物のコマンドとその出力だけ（説明はシロのメモに書く）
   const P='<span class="tp">app@shop-server-01:~$</span> ',port=ssh==='port'?' port 2222':'',fail=(u,ip)=>`Failed password for ${u} from ${ip}${port}`;
@@ -1299,7 +1301,7 @@ function dbLogHTML(){
   const i=S.cfg.inf,open=dbOpen(i),r=S.dbRes;
   if(r)cNotes.push(r.open?note('結果','<p><b>つながった</b></p><p>インターネットから、DBに直接ログインを試せる。パスワードが当たれば、注文と会員の情報を丸ごと読み出せる</p>','danger')
     :r.priv?note('結果','<p><b>届かない</b></p><p>DBには、もうパブリックIPアドレスがない。インターネットからは、たどり着く道がない</p>','ok')
-    :note('結果','<p><b>つながらない</b></p><p>セキュリティグループが接続を捨てた。ただしDBは、まだパブリックIPアドレスを持ち、インターネットから届く場所にいる</p>'));
+    :note('結果','<p><b>つながらない</b></p><p>セキュリティグループが接続を捨てた。ただしDBは、まだパブリックIPアドレスを持ち、インターネットから届く場所にいる</p>'));if(r&&!r.open)cNotes.push(demoGap());
   cNotes.push(note('再現：インターネットからDBにつなぐ',`<p>インターネットから、shop-db-01 のIPアドレス ${DB_PUB_IP} の5432番（データベース）に直接つないで、ログインを試します。</p><div class="acts"><button class="btn primary" data-act="dbTry">DBに直接つながれたらどうなるか見る</button></div>`));
   // ターミナルに出るのは、本物のコマンドとその出力だけ（説明はシロのメモに書く）
   const P='<span class="tp">app@shop-db-01:~$</span> ',ext=ip=>['LOG:  connection received: host='+ip,'FATAL:  password authentication failed for user "postgres"'];
@@ -1349,7 +1351,7 @@ function apikeyDemo(){
 })`}</pre></div>`;
   const how=note('解説：ページのソース',`<p>公開中のJavaScriptは、検証ツールで誰でも見られます。</p><div class="acts"><button class="btn primary" data-act="keyView">このキーを拾われたらどうなるか見る</button></div>`);
   let n='';
-  if(r)n=r.abused?note('結果','<p><b>そのまま使えた</b></p><p>見えるキーは誰でも悪用できる。不正利用で請求が急増する</p>','danger')
+  if(r)n=r.rotated?note('結果','<p><b>古いキーは失効済み</b></p><p>ただし、新しいキーもコードに書く作りのままでは、また配ってしまう</p>'):r.abused?note('結果','<p><b>そのまま使えた</b></p><p>見えるキーは誰でも悪用できる。不正利用で請求が急増する</p>','danger')
     :note('結果',`<p><b>キーが無い</b></p><p>キーはサーバー側だけ。ブラウザからは取り出せない</p>${S.cfg.inf.keyRotated?'':'<p>ただし、前に拾われたキーは、決済サービスで失効させるまで使える</p>'}`,S.cfg.inf.keyRotated?'ok':'');
   return {page,notes:n+how};
 }
@@ -1382,7 +1384,7 @@ function domainDemoHTML(){
   if(demoOff())return '';
   const i=S.cfg.inf,r=S.domRes;
   if(r)cNotes.push(r.hijacked?note('結果','<p><b>受理されかけた</b></p><p>本人確認が甘く、ドメインごと乗っ取られる寸前</p>','danger')
-    :note('結果',`<p><b>拒否された</b></p><p>認証コードが合っていても、移管ロックが申請を止めた${i.reg2fa?'。アカウントも、2段階認証で守られている':''}</p>`,'ok'));
+    :note('結果',`<p><b>拒否された</b></p><p>認証コードが合っていても、移管ロックが申請を止めた${i.reg2fa?'。アカウントも、2段階認証で守られている':''}</p>`,i.reg2fa?'ok':''));if(r&&!r.hijacked)cNotes.push(demoGap());
   cNotes.push(note('再現：なりすましの移管申請','<p>攻撃者が、サポート窓口をだまして聞き出した認証コードを使い、ほかのドメイン会社からドメインの移管を申請します。</p><div class="acts"><button class="btn primary" data-act="domTry">なりすましの移管申請が来た場合を再現する</button></div>'));
   return `<div class="sec" data-focus><h3>他社への移管の申請</h3>
     <div class="dbdump" style="padding:8px 12px"><div>受付　：本日 03:12</div><div>移管先：ほかのドメイン会社</div><div>登録者：${S.whois?'（登録者情報：公開代行）':'小林 健太'}</div><div>内容　：${esc(DOM())} を他社へ移管（認証コード：一致）</div><div class="${i.regLock?'':'warnT'}">状態　：${i.regLock?'移管ロック中のため、受け付けません':'確認の返信待ち（期限までに断らなければ、自動で承認）'}</div></div></div>`;
@@ -1393,7 +1395,7 @@ function exfilDemoHTML(){
   const r=S.exfilRes;
   if(r)cNotes.push(r.leaked?note('結果','<p><b>素通りした</b></p><p>外向きが自由なので、少量ずつ会員データを持ち出せた</p>','danger')
     :r.none?note('結果','<p><b>遮断した</b></p><p>ただし、決済サービスやメールへの接続まで止まっている</p>')
-    :note('結果',`<p><b>遮断した</b></p><p>許可した宛先ではないので、ファイアウォールが送信を止めた${S.cfg.inf.alarmOut?'。アラームが、異常として通知した':''}</p>`,'ok'));
+    :note('結果',`<p><b>遮断した</b></p><p>許可した宛先ではないので、ファイアウォールが送信を止めた${S.cfg.inf.alarmOut?'。アラームが、異常として通知した':''}</p>`,S.cfg.inf.alarmOut?'ok':''));if(r&&!r.leaked&&!r.none)cNotes.push(demoGap());
   cNotes.push(note('再現：外向きの通信','<p>深夜の記録と同じ宛先へ、サーバーからデータを送ってみます。</p><div class="acts"><button class="btn primary" data-act="exfilRun">外へ持ち出されたらどうなるか見る</button></div>'));
   return `<div class="sec" data-focus><h3>夜間の通信ログ</h3><div class="pg-b"><div class="mon-h">外向きの通信（深夜帯）</div>
     <div class="dbdump" style="padding:0"><div>02:14  送信先 unknown-host.example  2 KB</div><div>02:41  送信先 unknown-host.example  3 KB</div><div>03:08  送信先 unknown-host.example  2 KB</div><div>…ほか 41 件</div></div></div></div>`;
@@ -2810,7 +2812,7 @@ document.addEventListener('click',e=>{
     S.dosRes=held?{load:n==='100'?12:i.cache?30:55,down:false,strict:n==='100'}:{load:100,down:true,big:i.size==='l'};save();render();pcFocus($('p-console'));
     if(!held&&!S.seenDos){S.seenDos=true;save();say([{who:SHIRO,t:'一気に送られると、サーバーが落ちちゃう'},{who:SHIRO,t:'『良えWS』の「WAF」で、サイト全体の回数を決めよう'}]);}}
   else if(a==='wafEnc'){S.wafEnc=!S.wafEnc;S.wafRes=null;save();render();}
-  else if(a==='wafSend'){const enc=!!S.wafEnc,pass=enc&&!c.inf.wafDecode,fixed=c.code.defense==='layered';S.wafRes={pass,enc};save();render();pcFocus($('p-console'));
+  else if(a==='wafSend'){const enc=!!S.wafEnc,pass=!edgeOn()||(enc&&!c.inf.wafDecode),fixed=c.code.defense==='layered';S.wafRes={pass,enc,noEdge:!edgeOn()};save();render();pcFocus($('p-console'));
     if(pass&&!fixed&&!S.seenWaf){S.seenWaf=true;save();say([{who:SHIRO,t:'書き方を変えただけで、WAFをすり抜けて届いた'},{who:SHIRO,t:'WAFは補助。『Cithub』で、届いた先のコードを直そう'}]);}}
   else if(a==='scrapeRun'){const how=edgeOn()?c.inf.bot:'off',fixed=how==='challenge';S.scrapeRes=fixed?{all:false,got:30}:{all:true,ua:how==='ua'};save();render();pcFocus($('p-console'));
     if(!fixed&&!S.seenScrape){S.seenScrape=true;save();say([{who:SHIRO,t:'ゆっくり順番に取るだけだから、回数の制限にはかからない。全部持っていかれた'},{who:SHIRO,t:'同じ画面の「ボット対策」で、相手を見分けよう'}]);}}
@@ -2824,7 +2826,7 @@ document.addEventListener('click',e=>{
   else if(a==='patchNow'){c.inf.patched=true;S.vulnShown=true;save();render();pcFocus($('p-console'));say([{who:SHIRO,t:'更新が当たって、サーバーが再起動した。溜まっていた穴は、これでふさがった'}]);}
   else if(a==='skimPay'){const pol=c.inf.csp||'none';S.skimRes={stolen:pol==='none',dead:pol==='strict'};save();render();
     if(pol==='none'&&!S.seenSkim){S.seenSkim=true;save();say([{who:SHIRO,t:'差し替えられた外部スクリプトが、入力を外へ送っちゃった'},{who:SHIRO,t:'『良えWS』の「通信設定」でCSPを付けて、読み込み元と送り先を絞ろう'}]);}}
-  else if(a==='keyView'){const safe=c.code.apikey==='server';S.keyRes={abused:!safe};save();render();
+  else if(a==='keyView'){const safe=c.code.apikey==='server';S.keyRes={abused:!safe&&!c.inf.keyRotated,rotated:!!c.inf.keyRotated&&!safe};save();render();
     if(!safe&&!S.seenKey){S.seenKey=true;save();say([{who:SHIRO,t:'ブラウザに届くコードに書いてあるキーは、誰でも読めて使える'},{who:SHIRO,t:'『Cithub』で、キーをコードから消そう。漏れたキーは、『良えWS』の「シークレット」で入れ替える'}]);}}
   else if(a==='keyRotate'){c.inf.keyRotated=true;S.keyRes=null;save();render();say([{who:SHIRO,t:'決済サービスで古いキーを失効させて、新しいキーを発行した。それをシークレットに保管したよ。コピーされた分は、もう使えない'}]);}
   else if(a==='domTry'){const locked=!!c.inf.regLock;S.domRes={hijacked:!locked};save();render();pcFocus($('p-console'));
