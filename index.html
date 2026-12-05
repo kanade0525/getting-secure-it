@@ -981,7 +981,8 @@ function browserHTML(){
   if(kind==='session'&&S.sessionRes&&S.sessionRes.open)return sessionBrowserHTML();
   if(kind==='cert'&&!S.cfg.autoRenew)return certExpiredHTML();
   const local=!(S.domain&&S.dnsOk)||S.phase==='setup'||S.phase==='intro';   // 公開前は、自分のパソコンの中（localhost）
-  const sec=S.cfg.https&&S.cfg.redirect;
+  const sec=!!S.cfg.https;
+  if(!local&&S.day>=12&&(dnsTo()==='none'||dnsTo()==='other'))return pcHTML(browserWin({k:'dnsfail',title:'このサイトにアクセスできません',fav:spr(IC.warn,2,''),url:'https://'+S.domain,sec:'bad'},'<div class="interstitial"><h3>このサイトにアクセスできません</h3><p>'+esc(S.domain)+' の向き先が見つかりません。</p><p class="int-code">DNS_PROBE_FINISHED_NXDOMAIN</p></div>'),'お客さんのパソコン',true)+notes(note('解説','<p>ドメインの向き先が壊れているので、お客さんはお店にたどり着けません。</p>','danger'));
   const P=[],N=[],add=r=>{if(r.page)P.push(r.page);if(r.notes)N.push(r.notes);};
   if(S.phase==='setup')N.push(note('まだ公開前','<p>お店はまだきみのパソコンの中にあるだけ。「管理」タブでドメインを取得して、リリースしよう。</p><div class="acts"><button class="btn primary" data-act="goConsole">管理タブを開く</button></div>'));
   const sr=searchResult();if(sr.notes)N.push(sr.notes);
@@ -2080,11 +2081,11 @@ function cloudNetHTML(){
       <div class="row"><label class="desc" for="tlsMin">受け付ける最低バージョン</label>
       <select id="tlsMin" data-act="tlsMin">${['1.0','1.1','1.2','1.3'].map(v=>`<option value="${v}" ${c.tlsMin===v?'selected':''}>TLS ${v}</option>`).join('')}</select></div>
       <div class="row" style="padding-bottom:0"><div class="desc">使える暗号の方式</div></div>
-      ${ci.map(([k,n,note])=>`<label class="chk"><input type="checkbox" id="ci-${k}" data-ci="${k}" ${c.ciph[k]?'checked':''}><span>${n}</span><span class="note">${note}</span></label>`).join('')}</div>`;
+      ${c.tlsMin==='1.3'?'<p class="small muted" style="padding:0 12px 10px;margin:0">TLS 1.3の暗号は固定で、RC4／3DESは使われません</p>':ci.map(([k,n,note])=>`<label class="chk"><input type="checkbox" id="ci-${k}" data-ci="${k}" ${c.ciph[k]?'checked':''}><span>${n}</span><span class="note">${note}</span></label>`).join('')}</div>`;
   }
   if(d>=3){
     h+=`<div class="sec"${d===22&&S.phase!=='clear'?' data-focus':''}><h3>セキュリティヘッダー</h3>
-      <div class="row"><div class="desc">HSTS（HTTPSだけで開くよう記憶させる）<span class="note">${c.https&&c.redirect?'Strict-Transport-Security ヘッダーを返します':'HTTPSと転送を先に有効にしてください'}</span></div>${sw('hsts',c.hsts,!(c.https&&c.redirect))}</div>
+      <div class="row"><div class="desc">HSTS（HTTPSだけで開くよう記憶させる）<span class="note">${c.https?(c.redirect?'Strict-Transport-Security ヘッダーを返します':'ヘッダーは返せます。転送もあった方が安全です'):'HTTPSを先に有効にしてください'}</span></div>${sw('hsts',c.hsts,!c.https)}</div>
       <div class="row"><label class="desc" for="hstsAge">記憶させる期間（max-age）</label>
       <select id="hstsAge" data-act="hstsAge" ${c.hsts?'':'disabled'}>${[['300','5分'],['86400','1日'],['31536000','1年']].map(([v,n])=>`<option value="${v}" ${c.hstsAge===v?'selected':''}>${n}</option>`).join('')}</select></div>
       ${d>=22?`<div class="row"><label class="desc" for="inf-csp">CSP（読み込み元と送り先を絞る）<span class="note">Content-Security-Policy ヘッダー。ブラウザが、許可した場所以外のスクリプトを動かさず、送信もしません</span></label>${infSel('csp',[['none','付けない'],['allow','お店と決済サービスだけ許可'],['strict','お店だけ許可']])}</div>`:''}</div>`;
@@ -2747,7 +2748,7 @@ document.addEventListener('click',e=>{
     c.installed=r.value;c.cert=true;S.instMsg='';save();render();say([{who:SHIRO,t:'設置できた。「通信設定」でHTTPSを有効にできるよ'}]);}
   else if(a==='autorenew'){c.autoRenew=!c.autoRenew;save();render();if(c.autoRenew)say([{who:SHIRO,t:S.day===19?'自動更新オン。切れていた証明書も、すぐに取り直して、入口にも設置し直してくれた':'自動更新オン'},{who:SHIRO,t:'これからは期限の30日前に、申請から設置まで自動でやり直してくれる。更新忘れで事故る心配が減るよ'}]);}
   else if(a==='https'){c.https=!c.https;if(!c.https){c.redirect=false;c.hsts=false;}save();render();}
-  else if(a==='redirect'){c.redirect=!c.redirect;if(!c.redirect)c.hsts=false;save();render();}
+  else if(a==='redirect'){c.redirect=!c.redirect;save();render();}
   else if(a==='hsts'){c.hsts=!c.hsts;save();render();}
   else if(a==='goConsole'){S.svc='registrar';setTab('console');}
   else if(a==='toTitle'){if(busy)return;showTitle(false);}

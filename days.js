@@ -79,12 +79,12 @@ const DAYS={
   ],
   success:(c)=>{const m=[{who:SHIRO,t:'古い方式での接続を断れるようになった。2日目クリア！'}];if(c.tlsMin==='1.3')m.push({who:SHIRO,t:'ちなみにTLS 1.3だけにすると、古い端末のお客さんは入れないこともある。実際はお客さんの環境と相談だね'});return m;},
   check(c){
-    const on=c.ciph, any=on.aes||on.chacha||on.rc4||on.des3;
+    const on=c.ciph, any=c.tlsMin==='1.3'||on.aes||on.chacha||on.rc4||on.des3;
     if(!any) return {ok:false,trap:'暗号の方式を全部止めた',why:'暗号の方式を全部止めると、お客さんも接続できなくなる。今の標準の方式は残そう',lines:[
       {k:'info',t:'お客さんから https://pixeldo.example へ',m:'-'},
       {k:'bad',t:'接続エラー：使える暗号の方式がありません',m:'s>c'},
       {k:'bad',t:'お客さんがお店を開けなくなった',m:'-'}]};
-    const oldV=c.tlsMin==='1.0'||c.tlsMin==='1.1', weakC=on.rc4||on.des3;
+    const oldV=c.tlsMin==='1.0'||c.tlsMin==='1.1', weakC=c.tlsMin!=='1.3'&&(on.rc4||on.des3); // TLS 1.3ではRC4/3DESは交渉されない
     if(oldV||weakC){
       const lines=[{k:'info',t:'古いタブレットのお客さんが、お店につなぐ'}];
       lines.push(oldV?{k:'bad',t:`サーバーが TLS ${c.tlsMin} での接続を受け入れた`,m:'s>c+s>a'}:{k:'ok',t:'TLS 1.0／1.1 での接続は断った',m:'s>c'});
