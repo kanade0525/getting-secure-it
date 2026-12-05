@@ -1035,7 +1035,7 @@ function reviewDemo(){
   let list=o.reviews.map(x=>rv(x.who,x.stars,esc(x.t))).join(''),n='';
   if(r){
     // 命令入りのレビューは、文字としては何も出ない（開いた人のブラウザが、命令として実行するから）
-    list+=rv('店長',5,r.xss?'':esc(r.text||''));
+    list+=rv('名無し',5,r.xss?'':esc(r.text||''));
     if(r.plain)n=note('ヒント','<p>ふつうの文字として表示された。シロの言うとおり、画面を動かす記号を書いて試してみよう。</p>');
     else if(r.xss)n=note('解説：いま起きたこと',`<p><b>このレビューを開いた人の画面で、勝手に処理が走った。</b>レビューの文字は表示されず、仕込まれた命令として動きました。</p><p>・知らないサイトへ飛ばされた<br>・ログイン状態（Cookie）が盗まれた</p>
       <div class="acts"><button class="btn" data-act="xssPlay">開いた人の画面で何が起きるか見る</button></div>`,'danger');
@@ -1069,7 +1069,7 @@ function sessionBrowserHTML(){
   let h=notes(note('解説：ログイン中の「マイページ」を開いたところ','<p>下は、あなたのパソコンのブラウザです。<b>アドレス欄</b>に注目してください。</p>'))
     +mypagePC(onCookie?base:sidUrl,'あなたのパソコン','sess','sessBack');
   if(onCookie)return pcPair(h,notes(note('解説：対策後','<p>アドレス欄に合言葉がありません。ログインの合言葉は<b>Cookieの中</b>にあり、URLには出ません。だからこのページのリンクを誰かに渡しても、その人はログインできません。</p>','ok')))+`<div class="hj-back">${back}</div>`;
-  h+=notes(note('解説：ここが危ない',`<p>アドレス欄の末尾 <code>sid=${SESS_SID}</code> が、ログインの合言葉そのものです。URLは<b>ブラウザの履歴・共有したリンク・リファラ（紹介元）</b>に残ります。たとえばブラウザの履歴にはこう残ります。</p>
+  h+=notes(note('解説：ここが危ない',`<p>アドレス欄の末尾 <code>sid=${SESS_SID}</code> が、ログインの合言葉そのものです。URLは<b>ブラウザの履歴・共有したリンク</b>に残り、条件によってはリファラ（紹介元）にも残ります。たとえばブラウザの履歴にはこう残ります。</p>
       <code class="hj-steal-c">履歴  ${esc(sidUrl)}</code>
       <p style="margin:6px 0 0">この合言葉入りのリンクを手に入れた人が、そのまま開くと…</p>`,'danger'));
   if(!shared)return pcPair(h)+`<div class="hj-back"><button class="btn" data-act="sessShare">そのリンクを別の人が開いた画面を見る</button>${back}</div>`;
@@ -1083,7 +1083,7 @@ function storeDemoHTML(){
   const o=DAYS[S.day].demo;if(demoOff())return '';
   const hashed=S.cfg.code.hash==='bcrypt';const ran=!!S.storeRes;
   const salt=['u7QaRf','K3xLm9','9Zpv2T'];
-  const val=(m,i)=>hashed?('$2b$12$'+salt[i%3]+'Hn3b8e1cVrT0pS6wZ2x4qO'):m.pw;
+  const hashes=['$2b$12$u7QaRfHn3b8e1cVrT0pS6wZ2x4qOaBcDeFgHiJkLmNoPqRsTuVw',' $2b$12$K3xLm9Hn3b8e1cVrT0pS6wZ2x4qOaBcDeFgHiJkLmNoPqRsTuVw'.trim(),'$2b$12$9Zpv2THn3b8e1cVrT0pS6wZ2x4qOaBcDeFgHiJkLmNoPqRsTuVw'];const val=(m,i)=>hashed?hashes[i%3]:m.pw;
   const pad=(x,w)=>{x=String(x);return x+' '.repeat(Math.max(0,w-x.length));};
   const vals=o.members.map((m,i)=>val(m,i));
   const ew=Math.max(5,...o.members.map(m=>m.mail.length));
@@ -1099,7 +1099,7 @@ function storeDemoHTML(){
   }else{
     body+=`<span class="tp">shop=&gt;</span> ${SQL}<span class="cur">▋</span>`;
   }
-  if(ran)cNotes.push(hashed?note('結果','<p>password 列はどれも <code>$2b$…</code> のハッシュ。元のパスワードは取り出せません（総当たりにも現実的でない時間がかかります）。</p>','ok')
+  if(ran)cNotes.push(hashed?note('結果','<p>password 列はどれも <code>$2b$…</code> のハッシュ。平文より大幅に割に合わなくなります（弱いパスワードは、それでも破られうるので、使い回し対策も要ります）。</p>','ok')
     :note('結果','<p><b>全員分のパスワードが、そのまま読めてしまった</b></p><p>他のサイトで使い回していれば、そちらにも次々ログインされます。</p>','danger'));
   cNotes.push(note('やってみよう：会員データベースをのぞく',`<p>shop-server-01 のデータベースに、サーバーから直接つないで中身を調べます。お店のサイトには出ません。侵入されたりDBが流出したとき、攻撃者が目にするものです。</p><p>${esc(o.hint)}</p>
     <div class="acts"><button class="btn primary" data-act="storeRead">${ran?'もう一度実行する':'このSQLを実行する（Enter）'}</button></div>`));
@@ -1508,7 +1508,7 @@ function searchResult(){
 }
 function demoSearch(q){
   const d=DAYS[S.day],demo=d&&d.demo;q=(q||'').trim();
-  const looksInj=q.includes("'")||/\bor\b/i.test(q)||q.includes('--')||q.includes('=');
+  const looksInj=/union\s+select/i.test(q)||/'\s*or\s+'?1'?\s*=\s*'?1/i.test(q)||/'\s*--/.test(q);
   if(demo&&looksInj){
     const fix=S.cfg.code.search;
     if(fix==='param')return {safe:true,q,msg:'「'+q+'」に一致する商品はありません。',note:'記号も、ただの検索語として扱われた。'};
@@ -1520,7 +1520,7 @@ function demoSearch(q){
 }
 function demoReview(t){
   t=(t||'').trim();
-  if(!/<[^>]+>/.test(t))return {plain:true,text:t};
+  if(!/(on\w+\s*=|javascript:|<script)/i.test(t))return /<[^>]+>/.test(t)?{safe:true,text:t}:{plain:true,text:t};
   const safe=S.cfg.code.review==='escape';
   return safe?{safe:true,text:t}:{xss:true,redir:false,text:t};
 }

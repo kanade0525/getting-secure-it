@@ -30,7 +30,7 @@ const D={
     hint:'友達がテスト用アカウントで試したのと同じ入力を、自分でもやってみよう。',
     payload:"' UNION SELECT name, email FROM members --",
     products:[{name:'柱時計',price:'¥28,000'},{name:'古伊万里の小皿',price:'¥2,400'},{name:'真鍮のランプ',price:'¥6,800'},{name:'ガラスのインク壺',price:'¥1,500'},{name:'万年筆',price:'¥3,200'}],
-    members:[{name:'たなか','mail':'tanaka@****.com'},{name:'すずき','mail':'suzuki@****.com'},{name:'やまだ','mail':'yamada@****.com'},{name:'（ほか約1,200件）','mail':'………'}]
+    members:[{name:'たなか','mail':'tanaka@example.com'},{name:'すずき','mail':'suzuki@example.com'},{name:'やまだ','mail':'yamada@example.com'},{name:'（ほか約1,200件）','mail':'………'}]
   },
   fix:{key:'search',value:'param',label:"SQLインジェクション対策を入れる",done:"入力を命令ではなく「検索する言葉」として扱うようにした（プレースホルダ）。"},
   success:()=>[{who:SHIRO,t:'入力は「値」として扱われて、命令にならなくなった。悪用される前に塞げたね。4日目クリア！'}],
