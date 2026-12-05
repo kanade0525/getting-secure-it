@@ -1498,7 +1498,7 @@ function computeOrder(src){
 // 検索結果。page＝お店のページに出るもの／notes＝シロのメモ
 function searchResult(){
   const r=S.shopRes;
-  const card=p=>`<div class="item">${spr(IC[p.icon],3,p.name)}<div class="iname small">${esc(p.name)}</div><div class="iprice small">${esc(p.price)}</div>${p.nfs?'<span class="inote small">お店のお守りです</span>':'<button class="btn mini" data-act="cart">カートに入れる</button>'}</div>`;
+  const card=p=>`<div class="item">${spr(IC[p.icon],3,p.name)}<div class="iname small">${esc(p.name)}</div><div class="iprice small">${esc(p.price)}</div>${p.nfs?`<span class="inote small">${S.cleared>=LAST_DAY?'お店のお守りです':'非売品'}</span>`:'<button class="btn mini" data-act="cart">カートに入れる</button>'}</div>`;
   const grid=rows=>`<div class="grid">${rows.map(card).join('')}</div>`;
   if(!r)return {page:'<p class="sres-h">店主のおすすめ（全240点から）</p>'+grid(CATALOG)};
   const q=r.q==null?(S.shopQ||''):r.q;
@@ -2114,7 +2114,7 @@ function hubHTML(){
   const done=!!fx&&c.code[fx.key]===fx.value,open=!!fx&&!done&&!demoOff();
   let h=d&&d.demo&&d.demo.kind==='deps'?depsHTML():'';
   h+=`<div class="sec"${open?' data-focus':''}><h3>プルリクエスト</h3>`;
-  h+=open?`<div class="row"><div class="desc">#${num(S.day)}　${esc(fx.label)}<span class="note">作成：シロ　／　変更するファイル：${esc(SNIP[fx.key].file)}</span></div><button class="btn primary" data-act="applyFix" data-key="${fx.key}" data-v="${fx.value}">変更を見て、マージする</button></div>`
+  h+=open?`<div class="row"><div class="desc">#${num(S.day)}　${esc(fx.label)}<span class="note">作成：店長（シロの助言）　／　変更するファイル：${esc(SNIP[fx.key].file)}</span></div><button class="btn primary" data-act="applyFix" data-key="${fx.key}" data-v="${fx.value}">変更を見て、マージする</button></div>`
     :'<p class="small muted" style="padding:10px 12px;margin:0">未対応のプルリクエストはありません</p>';
   h+='</div>';
   // コミット履歴：これまでにマージした修正（新しい順）。その日の修正だけ、取り消せる
@@ -2211,7 +2211,7 @@ function startIntro(){
     {fn:()=>{const e=q('.ch[data-cast="shiro"]');if(e){e.classList.remove('hide');e.classList.add('come');}}},
     {who:SHIRO,t:'おめでとう。ホワイトハッカーのシロだよ。困ったら相談して'},
     {who:YOU,t:'わっ。……きみ、いつからそこにいたの？'},
-    {who:SHIRO,t:'ずっと前から、ここにいたよ。まあ、それはいいじゃない'},
+    {who:SHIRO,t:'ずっと前から、ここにいたよ。まあ、それはいいじゃない'},{who:'',t:'棚の端で、小さな鈴がかすかに鳴った気がした'},
     {fn:close},
     {who:SHIRO,t:'でも、まだきみのパソコンの中にあるだけだね。ネットに公開するには、まずドメイン（お店の住所）が必要だよ'},
     {who:SHIRO,t:'「管理」タブのドメイン会社『おなまえや.com』で取ってみよう'}
@@ -2409,7 +2409,7 @@ function showEnd(){
      伏線：オープニングの絵（棚の端の鈴が鳴り、シロがその上に現れる）と「ずっと前から、ここにいたよ」／公開した直後の鈴の音／お店の棚の「古い銀の鈴（非売品）」／12日目の「シロって、何者なの？」「ホワイトって、白？」／19日目の「前より薄く見える」
    エンドロール：主演 → 案内役 → お客さん →（ゲスト出演）→ 攻撃者のみなさん（登場順。役名はここで初めて明かす）→ 協力 → スペシャルサンクス → 制作 → 引っかかったトラップ
      →「そして、お店は今日も営業中」→ 最後の場面（シロがひとりで現れ、震えて、黒い姿に変わって飛び去る。言葉はない）→ おわり */
-const END_CAST=[['houjin',43,19],['yamada',33.5,24.5],['tencho',17.5,24.5],['shiro',26,25,4],['suzuki',30,27.5],['tanaka',12.5,27.5],['tomo',21.5,29]];
+const END_CAST=[['houjin',43,19],['yamada',33.5,24.5],['tencho',17.5,24.5],['shiro',26,25,4],['suzuki',30,27.5],['tanaka',12.5,27.5],['tomo',21.5,29],['kenkyu',38,29]];
 function castAt(list,sc){
   return list.map(([id,gx,gy,z,cls])=>{
     const x=Math.round(TS.ox+(gx-gy)*2-8),y=Math.round(TS.oy+gx+gy-(z||0)-15);
@@ -2433,7 +2433,7 @@ function startEnding(done){
   say([
     {who:'',t:LAST_DAY+'日目の夜。骨董ピクセル堂は、今日の営業を終えた'},
     {who:YOU,t:'お店を公開したら、それで完成だと思ってたよ'},
-    {who:SHIRO,t:'公開は、はじまりだったね。通信、アプリ、防壁、運用。ぜんぶ、きみが自分の手で直した'}
+    {who:SHIRO,t:'公開は、はじまりだったね。通信、アプリ、防壁、運用。ぜんぶ、きみが確かめて、自分の手で入れた'}
   ].concat(n?[{who:SHIRO,t:'まちがえた設定の種類も、'+n+'個あった。でも、お知らせを読んで、気づいて、直した。それでいいんだ'}]:known?[{who:SHIRO,t:'設定をまちがえて、お客さんを困らせることもなかった。たいしたものだよ'}]:[]).concat([
     {who:SHIRO,t:'でもね、セキュリティ対策に終わりはないんだ。新しい部品、新しいページ、まだ誰も知らない手口。手入れをやめた所から、また穴があく'},
     {who:YOU,t:'そのときは、また教えてよ。いつもみたいに'},
@@ -2453,7 +2453,7 @@ function startEnding(done){
     {who:YOU,t:'公開したときにも、鳴ってた……気のせいじゃなかったのか。じゃあ、もう危なくないから……？'},
     {who:SHIRO,t:'ううん。危ないことは、これからも起きる。でも、お知らせを読んで、確かめて、直せる店長がいる。だからもう、ぼくが出てこなくても大丈夫なんだ'},
     {who:YOU,t:'いやだよ。まだ教わりたいことが、たくさんあるのに'},
-    {who:SHIRO,t:'見えなくなるだけだよ。棚の端で、ちゃんと見てる'},
+    {who:SHIRO,t:'見えなくなるだけだよ。棚の端で、ちゃんと見てる'},{who:SHIRO,t:'夜に黒い影が見えたら、それもぼくだよ。お店を見守る影だと思って'},
     {who:SHIRO,t:'ひとつだけ約束して。鈴は、ときどき磨いて。磨くのをやめたら、またくすんでしまうから'},
     {who:YOU,t:'……それって、お店の手入れと同じだな'},
     {who:SHIRO,t:'そう。これからは、きみが、このお店の守り神だ'},
@@ -2765,7 +2765,7 @@ document.addEventListener('click',e=>{
     S.ds={name,tld,full,status,msg};save();render();
   }
   else if(a==='domBuy'){if(!S.ds||S.ds.status!=='ok')return;S.domain=S.ds.full;S.ds=null;save();render();
-    const w=S.whois?[{who:SHIRO,t:'WHOIS公開代行にしたんだね。持ち主情報が隠れるから安心だ'}]:[{who:SHIRO,t:'公開代行を使わなかったね。この画面の下に、いま公開されているWHOISの情報が出てるよ'},{who:SHIRO,t:'きみの氏名も住所も丸見えだ。攻撃者がこれでドメイン会社になりすますと、ドメインごと乗っ取られる。公開代行はオンにしておこう'}];
+    const w=S.whois?[{who:SHIRO,t:'WHOIS公開代行にしたんだね。持ち主情報が隠れるから安心だ'}]:[{who:SHIRO,t:'公開代行を使わなかったね。この画面の下に、いま公開されているWHOISの情報が出てるよ'},{who:SHIRO,t:'きみの氏名も住所も丸見えだ。攻撃者がこれを手がかりにドメイン会社へなりすますことがある。公開代行はオンにしておこう'}];
     say([{who:SHIRO,t:S.domain+'、いい住所だね！'}].concat(w).concat([{who:SHIRO,t:'次は、このドメインをサーバーにつなごう。サーバーのIPアドレスは『良えWS』（ええダブリューエス）で確認できるよ。サーバーを貸してくれる会社だ'},{who:SHIRO,t:'つなぐ設定（DNS）は、ドメインを取ったこの『おなまえや.com』でやるんだ'}]));}
   else if(a==='whoisOn'){S.whois=true;save();render();say([{who:SHIRO,t:'公開代行をオンにしたよ。これでWHOISからは代行会社の情報しか出ない。乗っ取りの手がかりを一つ消せた'}]);}
   else if(a==='publish'){
