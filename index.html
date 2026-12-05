@@ -1014,6 +1014,7 @@ function orderDemo(){
       <div class="dt-req"><span>order</span><span>POST</span><span>200</span></div>
       <div class="dt-sub"><span>ヘッダー</span><span class="on">ペイロード</span><span>応答</span></div>
       <div class="dt-pl"><p class="ttl">フォームデータ</p>
+        <div class="dt-kv"><span>id</span><input type="text" value="clock-001" readonly></div>
         <div class="dt-kv"><span>price</span><input type="number" id="ordPrice" value="${price}" inputmode="numeric"></div>
         <div class="dt-kv"><span>qty</span><input type="number" id="ordQty" value="${qty}" inputmode="numeric"></div>
         <button class="dt-send" data-act="ordSend">書き換えた値で送る</button>
@@ -1022,6 +1023,7 @@ function orderDemo(){
   // メモは、いま起きた結果を先に、説明をあとに
   let n='';
   if(r&&r.tampered)n=note('結果',`<p><b>不正な注文が成立してしまった：${yen(r.total)}（${r.qty}個）</b></p><p>画面では ${yen(r.real)} なのに、送信データを書き換えただけで通ってしまいました。</p>`,'danger');
+  else if(r&&r.denied)n=note('結果','<p>数量が範囲外なので、注文は拒否されました。</p>','ok');
   else if(r&&r.safe)n=note('結果',`<p>お店が計算し直しました：${yen(r.total)}（${r.qty}個）。送信データの金額は使われませんでした。</p>`,'ok');
   else if(fixed)n=note('対策済み','<p>お店側で金額を決める設定になりました。書き換えて送っても、反映されません。</p>','ok');
   n+=note('解説：検証ツール',`<p>お会計の下にあるのは、どのChromeにもある「検証ツール」。<b>F12</b>で開けます。「注文する」を押すと、ブラウザは裏で <code>price</code>（価格）と <code>qty</code>（数量）をお店に送っています。攻撃者はここを書き換えてから送れます。</p>
@@ -1113,7 +1115,7 @@ const CPN_GAP=1500,CPN_SETTLE=600;let cpnT=0;
 const yenS=n=>n<0?'−'+yen(-n):yen(n);
 const cpnRes=()=>{const r=S.couponRes;return r&&typeof r.n==='number'?r:null;};
 function cpnOutHTML(){
-  const o=DAYS[S.day].demo,r=cpnRes(),n=r?r.n:0,total=o.product.price-o.coupon.off*n;
+  const o=DAYS[S.day].demo,r=cpnRes(),n=r?r.n:0,total=Math.max(0,o.product.price-o.coupon.off*n);
   const msg=!r?`<p class="cpn-msg">${yen(o.coupon.off)}引き・お一人さま1回まで</p>`
     :r.last==='used'?'<p class="cpn-msg ng">このクーポンは使用済みです</p>':'<p class="cpn-msg ok">クーポンを適用しました</p>';
   return `${msg}
@@ -1125,16 +1127,16 @@ function couponDemo(){
   let r=cpnRes();if(r&&!r.done&&!cpnT)r.done=true;   // 途中で読み込み直したときは、そこで打ち切る
   const page=`<div class="checkout cpn"><div class="co-head">お会計</div>
     <div class="co-item" data-focus>${spr(IC[o.product.icon],2,o.product.name)}<span class="co-name">${esc(o.product.name)}</span><span class="co-price">${yen(o.product.price)}</span></div>
-    <div class="cpn-row"><input type="text" id="cpn" value="${esc(o.coupon.code)}" readonly aria-label="クーポンコード"><button class="btn primary" data-act="couponApply">適用</button></div>
+    <div class="cpn-row"><input type="text" id="cpn" value="${esc(o.coupon.code)}" readonly aria-label="クーポンコード"><button class="btn primary" data-act="couponApply">注文を確定</button></div>
     <div id="cpnOut" aria-live="polite">${cpnOutHTML()}</div></div>`;
   const again=cls=>`<div class="acts"><button class="btn${cls}" data-act="couponReset">クーポンを未使用に戻して、もう一度</button></div>`;
   let n='';
-  if(!r||!r.done)n=atomic?note('やってみよう：もう一度、連打する','<p>確認と記録を、1回の更新にまとめました。画面の「適用」を、さっきと同じように<b>すばやく何回も続けて</b>押して、確かめましょう。</p>')
-    :note('やってみよう：クーポンを連打する',`<p>このクーポンは<b>お一人さま1回まで</b>。1回ずつ押すなら、2回目は「使用済み」で止まります。</p><p>では、画面の「適用」を<b>すばやく何回も続けて</b>押してみましょう。</p>`);
+  if(!r||!r.done)n=atomic?note('やってみよう：もう一度、連打する','<p>確認と記録を、1回の更新にまとめました。画面の「注文を確定」を、さっきと同じように<b>すばやく何回も続けて</b>押して、確かめましょう。</p>')
+    :note('やってみよう：クーポンを連打する',`<p>このクーポンは<b>お一人さま1回まで</b>。1回ずつ押すなら、2回目は「使用済み」で止まります。</p><p>では、画面の「注文を確定」を<b>すばやく何回も続けて</b>押してみましょう。</p>`);
   else if(atomic)n=r.rej?note('結果',`<p>適用できたのは <b>1回だけ</b>。あとの${r.rej}回は、どれだけ速く押しても「使用済み」で止まりました。合計 ${yen(o.product.price-o.coupon.off)}。</p>${again(' mini')}`,'ok')
     :note('結果','<p>1回、適用されました。続けて何回も押して、2回目から止まるか確かめましょう。</p>');
   else if(r.n<2)n=note('結果',`<p>適用は1回だけ。${r.rej?`あとの${r.rej}回は「使用済み」で止まりました。`:''}ここまでは正しい動きです。</p><p>今度は、1回目を押してから<b>間をあけずに</b>続けて押してみましょう。</p>${again(' primary')}`);
-  else n=note('結果',`<p><b>1回限りのはずが、${r.n}回も適用された</b></p><p>割引 −${yen(o.coupon.off*r.n)}、合計 ${yenS(o.product.price-o.coupon.off*r.n)}${o.product.price<o.coupon.off*r.n?'（マイナス！）':''}。その分お店が損をします。${r.rej?`そのあとの${r.rej}回は「使用済み」で止まりました。`:''}</p>`,'danger')
+  else n=note('結果',`<p><b>1回限りのはずが、${r.n}回も適用された</b></p><p>割引 −${yen(o.coupon.off*r.n)}、合計 ${yen(Math.max(0,o.product.price-o.coupon.off*r.n))}（0円注文が何件も通る）。その分お店が損をします。${r.rej?`そのあとの${r.rej}回は「使用済み」で止まりました。`:''}</p>`,'danger')
     +note('解説：なぜ連打だと通るのか',`<p>お店は「未使用か<b>確認</b>」してから「使用済みと<b>記録</b>」します。1回目の記録が終わる前に届いた分は、確認の時点ではまだ未使用に見えるので、そのまま通りました。</p>
       <p class="muted">本物のすき間は、1000分の数秒という一瞬です。攻撃者は道具を使って、同時に何件も送ります。ここでは手で試せるよう、約${CPN_GAP/1000}秒に広げてあります。</p>${again(' mini')}`);
   return {page,notes:n};
@@ -1145,7 +1147,7 @@ function cpnFinish(r){
   cpnT=0;r.done=true;save();render();pcFocus($('p-shop'));
   if(S.cfg.code.coupon!=='atomic'&&r.n>1&&!S.seenCoupon){S.seenCoupon=true;save();
     const o=DAYS[S.day].demo;
-    say([{who:SHIRO,t:`いまの連打で、1回限りのクーポンが${r.n}回も効いた。合計は${yenS(o.product.price-o.coupon.off*r.n)}だよ`},{who:SHIRO,t:'1回目を「使用済み」と記録し終える前に、次が届いたからなんだ。「管理」タブの『Cithub』で直そう'}]);}
+    say([{who:SHIRO,t:`いまの連打で、1回限りのクーポンが${r.n}回も効いた。合計は${yen(Math.max(0,o.product.price-o.coupon.off*r.n))}だよ`},{who:SHIRO,t:'1回目を「使用済み」と記録し終える前に、次が届いたからなんだ。「管理」タブの『Cithub』で直そう'}]);}
 }
 function couponApply(){
   const atomic=S.cfg.code.coupon==='atomic';let r=cpnRes();
@@ -1195,7 +1197,7 @@ function idorBrowserHTML(){
     n=mine?note('解説','<p>これは、あなたの注文です。アドレス欄の番号を、ほかの番号に変えてみましょう。</p>')
       :note('解説：他人の注文が見えている','<p>番号を変えただけで、他のお客さんの注文と住所が見えています。ログインの確認はしても「あなたのものか」は確かめていません。</p>','danger');
   }else if(ord&&owner&&!mine){
-    body=`<div class="ordpage"><div class="ordpage-h">注文確認 #${id}</div><p class="pg-err">この注文はあなたのものではありません。表示できません。</p></div>`;
+    body=`<div class="ordpage"><p class="muted small" style="margin:0">その番号の注文はありません。</p></div>`;
     n=note('結果','<p>本人の注文かをサーバーで確認するようにしたので、他人の番号を入れても見られなくなりました。</p>','ok');
   }else{
     body=`<div class="ordpage"><p class="muted small" style="margin:0">その番号の注文はありません。</p></div>`;
@@ -1488,9 +1490,9 @@ function computeOrder(src){
   if(src==='buy'){price=real;qty=Number(S.buyQty==null?1:S.buyQty);}
   else{price=Number(S.orderPrice==null?real:S.orderPrice);qty=Number(S.orderQty==null?1:S.orderQty);}
   if(!isFinite(price))price=real;if(!isFinite(qty))qty=1;
-  if(S.cfg.code.price==='server'){const q=Math.max(1,Math.min(99,Math.floor(qty)||1));return {safe:src!=='buy',normal:src==='buy',total:real*q,qty:q,real};}
+  if(S.cfg.code.price==='server'){if(!Number.isInteger(qty)||qty<1||qty>99)return {denied:true,total:0,qty,real};return {safe:src!=='buy',normal:src==='buy',total:real*qty,qty,real};}
   const total=price*qty;
-  const tampered=price<real||qty<1;
+  const tampered=price!==real||!Number.isInteger(qty)||qty<1||qty>99;
   return {tampered,total,qty,price,real};
 }
 // 検索結果。page＝お店のページに出るもの／notes＝シロのメモ
