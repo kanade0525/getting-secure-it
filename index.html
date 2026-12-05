@@ -991,7 +991,7 @@ function browserHTML(){
   const page=`${S.day>=4&&S.day<=11?'<div class="small" style="background:#7a5b00;color:#fff;padding:4px 10px">検証環境（ダミーデータ）</div>':''}<div class="store-head">${spr(IC.shop,2.5,'')}<span class="sh-name"><span class="nm">骨董ピクセル堂</span><span class="sh-tag">骨董と古道具のネットショップ</span></span><span class="cart">カート ${S.cart||0}</span></div>
       <div class="hero"><span class="hero-t">骨董と古道具、あつめました。</span><span class="hero-s">明治の柱時計から、藍の小皿まで。</span></div>
       <div class="store-search"><input type="text" id="shopQ" placeholder="商品名で検索" value="${esc(S.shopQ||'')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-act="doSearch">検索</button></div>
-      <div class="store-body">${sr.page}</div>${P.join('')}
+      <div class="store-body">${sr.page}</div>${P.join('')}${remedyHTML()}
       <div class="store-foot">© 骨董ピクセル堂${local?'':'　'+esc(S.domain)}</div>`;
   return pcHTML(browserWin({k:'store',title:'骨董ピクセル堂',url:local?'localhost:3000':(sec?'https://':'http://')+S.domain,sec:local?'':sec?'ok':'no',reload:'doSearch'},page),'あなたのパソコン',true)
     +notes(...N);
@@ -2267,12 +2267,16 @@ function firstAttack(){
   const d=DAYS[S.day];
   netPlay(()=>{S.phase='fix';S.badge.console=true;save();render();say(d.alert);});
 }
+const REMEDY={12:[['fakeOff','偽アカウント982件を選り分けて無効化する']],13:[['loginCheck','成功したログインがないか確認する']],16:[['fakeNotice','偽サイトへの注意喚起を出す'],['fakeReport','偽サイトを通報する']],20:[['integrity20','ファイルの改ざんがないか確認する']],21:[['integrity21','不審なプロセス・ファイルがないか確認する']],22:[['payContact','決済事業者へ連絡する'],['custNotice','影響を受けたお客さんへ事実を通知する']],23:[['chargeCheck','不正な請求がないか確認する']],24:[['transferReject','移管申請を却下し、認証コードを再発行する']],25:[['investigate','ログで侵入経路を調べる'],['rotateAll','秘密情報と管理者パスワードを入れ替える'],['finalNotice','お客さんへ事実と対応を通知する']]};
+const remedyLeft=()=>((REMEDY[S.day]||[]).filter(([id])=>!S.cfg.tasks[id]));
+function remedyHTML(){const list=REMEDY[S.day];if(!list||S.phase!=='fix')return '';return `<div class="sec"><h3>後始末</h3>${list.map(([id,l])=>`<div class="row"><div class="desc">${l}</div>${S.cfg.tasks[id]?'<span class="small msg-ok">完了</span>':`<button class="btn" data-act="remedy" data-id="${id}">行う</button>`}</div>`).join('')}</div>`;}
 function verify(){
   if(evPlaying||S.phase!=='fix')return;
   S.tab='net';S.badge.net=false;save();render();   // 先に「通信」タブへ切り替えてから再生する
   const d=DAYS[S.day],r=d.check(CFG());
   netPlay(()=>{
-    if(r.ok){S.phase='clear';S.cleared=Math.max(S.cleared,S.day);save();render();say(d.success(S.cfg),showLearn);}
+    if(r.ok&&remedyLeft().length){save();render();say([{who:SHIRO,t:'止めることはできた。でも後始末が残ってる：'+remedyLeft().map(x=>x[1]).join('、')},{who:SHIRO,t:'サイトタブの「後始末」で片づけよう'}]);}
+    else if(r.ok){S.phase='clear';S.cleared=Math.max(S.cleared,S.day);save();render();say(d.success(S.cfg),showLearn);}
     else{
       // 引っかかった設定は覚えておく（エンドロールで、ゲスト出演と一覧になる）
       if(r.trap&&!S.traps.some(x=>x.day===S.day&&x.t===r.trap))S.traps.push({day:S.day,t:r.trap,guest:r.guest||null});
@@ -2294,7 +2298,7 @@ function cfgForDay(n){
   if(n>1)Object.assign(c,{ca:'free',keyMade:true,token:S.cfg.token||'DONE-DONE',issued:true,installed:'fullchain',cert:true,https:true,redirect:true});
   if(n>2)Object.assign(c,{tlsMin:'1.2',ciph:{aes:true,chacha:true,des3:false,rc4:false}});
   if(n>3)Object.assign(c,{hsts:true,hstsAge:'31536000'});
-  for(let i=4;i<n&&i<=LAST_DAY;i++){const d=DAYS[i];if(d.fix)c.code[d.fix.key]=d.fix.value;if(d.solve)d.solve(c);}
+  for(let i=4;i<n&&i<=LAST_DAY;i++){const d=DAYS[i];if(d.fix)c.code[d.fix.key]=d.fix.value;if(d.solve)d.solve(c);(REMEDY[i]||[]).forEach(([id])=>c.tasks[id]=true);}
   return c;
 }
 // n日目の朝の、ドメインの向き先：入口（CDN）を作った日（dnsEdge）を過ぎていれば、入口を向いている
@@ -2857,6 +2861,7 @@ document.addEventListener('click',e=>{
     if(RM||v!==DAYS[S.day].fix.value)go();else playCodeAnim(key,go);}
   else if(a==='undoFix'){delete c.code[b.dataset.key];resetDemoRes();save();render();}
   else if(a==='task'){const id=b.dataset.id,kind=b.dataset.kind;if(kind==='report')showModal(reportSheet(id));else showModal(noticeSheet(id));}
+  else if(a==='remedy'){S.cfg.tasks[b.dataset.id]=true;save();render();say([{who:SHIRO,t:remedyLeft().length?'後始末、ひとつ片づいた':'後始末まで完了。右下の「防げたか確かめる」で試そう'}]);}
   else if(a==='taskDone'){S.cfg.tasks[b.dataset.id]=true;hideModal();save();
     const dd=DAYS[S.day];
     if(S.phase==='fix'&&dd&&dd.check(CFG()).ok)verify();else render();}
