@@ -2106,6 +2106,7 @@ function cloudHTML(g){
   return h+pg;
 }
 /* --- Cithub（コード共有）：お店のコードの置き場所。修正は、プルリクエストの中身を見てマージする。入れた修正はコミット履歴に残る --- */
+const WRONG_PR={search:[['strip','記号を消してから検索する'],['reject','記号入りの検索を拒否する']],hash:[['encrypt','パスワードを暗号化して保存する'],['md5','MD5でハッシュ化する']],price:[['noedit','画面で金額を編集できなくする'],['jscheck','画面側(JS)で金額を確認する']],review:[['stripscript','scriptタグだけ消す'],['remove','レビュー機能をやめる']],session:[['urlonly','URLの合言葉だけやめる'],['cookieonly','Cookie属性だけ付ける']],csrf:[['referer','参照元(Referer)で確認する'],['post','POSTだけ受け付ける']],access:[['random','注文番号を推測しにくくする'],['login','ログイン確認だけ入れる']],coupon:[['button','ボタンの連打を防ぐ'],['confirm','確認画面を増やす']]};
 const codeDays=()=>Object.keys(DAYS).map(Number).filter(n=>DAYS[n].fix).sort((a,b)=>a-b);
 // 暦の上の日：第4章（19日目〜）は、開店から3か月たったころの話（1日目の90日の証明書が19日目に切れる）
 const calDay=n=>n>=19?n+72:n;
@@ -2115,7 +2116,9 @@ function hubHTML(){
   const done=!!fx&&c.code[fx.key]===fx.value,open=!!fx&&!done&&!demoOff();
   let h=d&&d.demo&&d.demo.kind==='deps'?depsHTML():'';
   h+=`<div class="sec"${open?' data-focus':''}><h3>プルリクエスト</h3>`;
-  h+=open?`<div class="row"><div class="desc">#${num(S.day)}　${esc(fx.label)}<span class="note">作成：店長（シロの助言）　／　変更するファイル：${esc(SNIP[fx.key].file)}</span></div><button class="btn primary" data-act="applyFix" data-key="${fx.key}" data-v="${fx.value}">変更を見て、マージする</button></div>`
+  const wrong=open&&c.code[fx.key]&&c.code[fx.key]!==fx.value;
+  h+=wrong?`<div class="row"><div class="desc">Revert：誤った修正を取り消す<span class="note">マージした修正では防げませんでした。取り消してから、別の修正を選びましょう</span></div><button class="btn primary" data-act="undoFix" data-key="${fx.key}">取り消しをマージする</button></div>`
+    :open?[[fx.value,fx.label]].concat(WRONG_PR[fx.key]||[]).map(([v,l],j)=>`<div class="row"><div class="desc">#${num(S.day)}${j?'-'+j:''}　${esc(l)}<span class="note">作成：店長（シロの助言）　／　変更するファイル：${esc(SNIP[fx.key].file)}</span></div><button class="btn${j?'':' primary'}" data-act="applyFix" data-key="${fx.key}" data-v="${v}">変更を見て、マージする</button></div>`).join('')
     :'<p class="small muted" style="padding:10px 12px;margin:0">未対応のプルリクエストはありません</p>';
   h+='</div>';
   // コミット履歴：これまでにマージした修正（新しい順）。その日の修正だけ、取り消せる
@@ -2851,7 +2854,7 @@ document.addEventListener('click',e=>{
     c.code[key]=v;resetDemoRes();save();   // 押した時点で記録する（書き換えの演出の途中で閉じても、マージは残る）
     const go=()=>{render();const r=DAYS[S.day].check(CFG());
       say([{who:SHIRO,t:'マージできた。お店のコードに、修正が入ったよ'},{who:SHIRO,t:r.ok?'右下の「防げたか確かめる」で試してみよう':r.why}]);};
-    if(RM)go();else playCodeAnim(key,go);}
+    if(RM||v!==DAYS[S.day].fix.value)go();else playCodeAnim(key,go);}
   else if(a==='undoFix'){delete c.code[b.dataset.key];resetDemoRes();save();render();}
   else if(a==='task'){const id=b.dataset.id,kind=b.dataset.kind;if(kind==='report')showModal(reportSheet(id));else showModal(noticeSheet(id));}
   else if(a==='taskDone'){S.cfg.tasks[b.dataset.id]=true;hideModal();save();
