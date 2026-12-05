@@ -767,7 +767,7 @@ const reloadIfStale=()=>{if(stale&&document.visibilityState!=='hidden')location.
 document.addEventListener('visibilitychange',reloadIfStale);
 window.addEventListener('focus',reloadIfStale);
 let busy=false,certBusy=false,dnsBusy=false;
-const dm=s=>String(s).replace(/pixeldo\.example/g,S.domain||'pixeldo.example');
+const dm=s=>String(s).replace(/pixeldo\.example/g,S.domain||'pixeldo.shop');
 const $=id=>document.getElementById(id);
 
 /* ---------- メッセージウィンドウ ---------- */
@@ -1818,7 +1818,7 @@ if(!RM)setInterval(()=>{tick^=1;
 
 let caBusy=false,relBusy=false,clip='';
 const nr={type:'A',name:'',val:''};
-function genToken(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<8;i++){s+=a[Math.floor(Math.random()*a.length)];if(i===3)s+='-';}return s;}
+function genToken(){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';let s='';for(let i=0;i<43;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 function normName(n){n=String(n||'').trim().toLowerCase().replace(/\.$/,'');const d=(S.domain||'').toLowerCase();if(d&&n.endsWith('.'+d))n=n.slice(0,-(d.length+1));if(n===d||n==='')n='@';return n;}
 function aRec(){return (S.dns||[]).filter(r=>r.type==='A'&&r.name==='@');}
 const isLive=()=>S.phase!=='intro'&&S.phase!=='setup';
@@ -1845,7 +1845,7 @@ const intro=t=>`<p class="small" style="padding:10px 12px 0;margin:0">${t}</p>`;
 function whoisBox(){
   if(S.whois)return '';
   const d=esc(S.domain);
-  cNotes.push(note('解説：持ち主の情報が、誰でも見られる','<p>WHOISは、ドメインの持ち主を誰でも調べられる仕組みです。いまは、きみの氏名・住所・電話番号がそのまま出ています。</p><p>攻撃者は、この情報でドメイン会社に本人のふりをして連絡し、<b>ドメインごと乗っ取る</b>きっかけにします。</p>','danger'));
+  cNotes.push(note('解説：持ち主の情報が、誰でも見られる','<p>WHOISは、ドメインの持ち主を誰でも調べられる仕組みです。この会社では、きみの氏名・住所・電話番号がそのまま出ています（事業者によっては最初から伏せられている場合もあります）。</p><p>攻撃者は、この情報を手がかりにドメイン会社へ本人のふりをして連絡することがあります。公開代行は、その手がかりを減らす保険です。</p>','danger'));
   return '<div class="box" style="margin:10px 12px 12px">'
     +'<p class="small" style="margin:0 0 6px"><b>現在のWHOIS公開情報</b></p>'
     +'<div class="dbdump"><div>登録者　小林 健太</div><div>住所　　東京都○○区△△ 1-2-3</div><div>電話　　090-1234-5678</div><div>メール　tencho@'+d+'</div></div>'
@@ -1857,7 +1857,7 @@ function registrarHTML(){
   const ds=S.ds||{};let h='';
   if(!S.domain){
     h+=`<div class="sec"><h3>ドメインを探す</h3>${intro('ドメインは、お店のネット上の住所です。英小文字・数字・ハイフンで決めましょう。')}
-      <div class="domrow"><label for="domName" class="sr">ドメイン名</label><input type="text" id="domName" value="${esc(ds.name||'pixeldo')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30">
+      <div class="domrow"><label for="domName" class="sr">ドメイン名</label><input type="text" id="domName" value="${esc(ds.name||'pixeldo')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="63">
       <select id="domTld" aria-label="ドメインの末尾">${Object.keys(TLDS).map(t=>`<option ${(ds.tld||'.com')===t?'selected':''}>${t}</option>`).join('')}</select>
       <button class="btn" id="domSearch" data-act="domSearch">空きを確認</button></div>`;
     if(ds.status==='invalid')h+=`<p class="res msg-err small">${ds.msg}</p>`;
@@ -1870,7 +1870,7 @@ function registrarHTML(){
   }
   const recs=S.dns||[],live=isLive(),i=S.cfg.inf,to=dnsTo(),frozen=live&&i.dnsFreeze;
   h+=`<div class="sec"><h3>契約中のドメイン</h3><div class="row"><div class="desc">${esc(S.domain)}<span class="note">${S.whois?'WHOIS公開代行あり':'WHOIS公開代行なし'}</span></div>${S.whois?'<span class="msg-ok small">保護中</span>':''}</div>${whoisBox()}</div>
-    <div class="sec"><h3>DNS設定</h3>${intro(esc(S.domain)+' へ来た人を、どこへ案内するかを登録します。')}
+    <div class="sec"><h3>DNS設定</h3>${intro(esc(S.domain)+' へ来た人を、どこへ案内するかを登録します。変更の反映には、ふつう少し時間がかかります（TTL）。')}
     <div class="drow dhead" style="margin-top:8px"><span>タイプ</span><span>名前</span><span>値</span><span></span></div>
     ${recs.length?recs.map((r,n)=>{
       // お店の住所（A @）は、公開中は消せない。入口（CDN）を作ったあとは、入口へ向け終わるまで書き換えられる
@@ -1881,7 +1881,7 @@ function registrarHTML(){
       <input type="text" id="nrVal" placeholder="値" aria-label="値" value="${esc(nr.val)}" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="btn" data-act="dnsAdd">追加</button></div>
     ${S.dnsAddMsg?`<p class="res small msg-err">${S.dnsAddMsg}</p>`:''}`}</div>`;
-  if(live&&i.edge&&to!=='edge'&&!frozen)cNotes.push(note('解説：ドメインの向き先を、入口に変える',`<p>DNS設定の <b>A レコード（名前 @）</b> が、お店の住所です。いまはサーバーのIPアドレス（${SERVER_IP}）を指していて、お客さんはサーバーに直接来ています。</p><p>タイプ <b>ALIAS</b>・名前 <b>@</b>・値が入口のアドレス（${EDGE_HOST}）のレコードを追加して、古い A レコードを削除しましょう。</p><p class="muted">ドメインそのもの（@）は、CNAME では別の名前へ向けられない決まりです。その代わりに使うのが ALIAS です。</p>`));
+  if(live&&i.edge&&to!=='edge'&&!frozen)cNotes.push(note('解説：ドメインの向き先を、入口に変える',`<p>DNS設定の <b>A レコード（名前 @）</b> が、お店の住所です。いまはサーバーのIPアドレス（${SERVER_IP}）を指していて、お客さんはサーバーに直接来ています。</p><p>タイプ <b>ALIAS</b>・名前 <b>@</b>・値が入口のアドレス（${EDGE_HOST}）のレコードを追加して、古い A レコードを削除しましょう。</p><p class="muted">ドメインそのもの（@）は、CNAME では別の名前へ向けられない決まりです。その代わりに使うのが ALIAS です（標準のDNSレコードではなく、このドメイン会社の専用機能です。サブドメインならCNAMEが使えます）。</p>`));
   if(clip&&!frozen)cNotes.push(note('コピーした値',`<div class="dbdump"><div>${esc(clip)}</div></div><div class="acts"><button class="btn" data-act="paste">「値」に貼り付ける</button></div>`));
   if(DAYS[S.day]&&DAYS[S.day].demo&&DAYS[S.day].demo.kind==='domain')h+=domainDemoHTML();
   if(live&&S.day>=24)h+=`<div class="sec"><h3>ドメインの保護</h3>
@@ -2141,7 +2141,7 @@ function guideTarget(){
     if(!c.ca||!c.keyMade)return {svc:'cloud',sub:'cert'};
     if(c.ca!=='self'&&!c.issued){
       if(!c.token)return {svc:'ca'};
-      const has=(S.dns||[]).some(r=>r.type==='TXT'&&r.name==='_acme-challenge'&&String(r.value).trim().toUpperCase()===c.token);
+      const has=(S.dns||[]).some(r=>r.type==='TXT'&&r.name==='_acme-challenge'&&String(r.value).trim()===c.token);
       return has?{svc:'ca'}:{svc:'registrar'};
     }
     if(!c.installed)return {svc:'cloud',sub:'cert'};
@@ -2730,12 +2730,15 @@ document.addEventListener('click',e=>{
     const name=normName(nr.name),val=nr.val.trim();
     if(!nr.name.trim()||!val){S.dnsAddMsg='名前と値を入力してください（ドメインそのものは「@」）';render();return;}
     if(nr.type==='CNAME'&&name==='@'){S.dnsAddMsg='ドメインそのもの（@）には、CNAME を登録できません。別の名前へ向けるときは、ALIAS を使ってください';render();return;}
+    if(nr.type==='A'&&!/^(\d{1,3}\.){3}\d{1,3}$/.test(val)){S.dnsAddMsg='Aレコードの値はIPアドレスの形にしてください';render();return;}
+    if((nr.type==='ALIAS'||nr.type==='CNAME')&&!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(val)){S.dnsAddMsg=nr.type+'レコードの値はホスト名の形にしてください';render();return;}
+    if((S.dns||[]).some(r=>r.type===nr.type&&r.name===name&&r.value===val)){S.dnsAddMsg='同じレコードがすでにあります';render();return;}
     S.dns=S.dns||[];S.dns.push({type:nr.type,name,value:val});nr.name='';nr.val='';S.dnsAddMsg='';resetDemoRes();save();render();edgeSaid();}
   else if(a==='dnsDel'){const i=+b.dataset.i;if(c.inf.dnsFreeze&&isLive())return;if(i>=0&&S.dns&&S.dns[i]){S.dns.splice(i,1);resetDemoRes();save();render();edgeSaid();}}
   else if(a==='dcv'){
     if(caBusy)return;caBusy=true;S.dcvMsg='確認しています……';render();
     setTimeout(()=>{
-      caBusy=false;const tk=c.token,recs=S.dns||[],has=r=>String(r.value).trim().toUpperCase()===tk;
+      caBusy=false;const tk=c.token,recs=S.dns||[],has=r=>String(r.value).trim()===tk;
       if(recs.some(r=>r.type==='TXT'&&r.name==='_acme-challenge'&&has(r))){c.issued=true;S.dcvMsg='';save();render();say([{who:SHIRO,t:'持ち主だと認められて、証明書が発行された！ 次はサーバーに設置しよう'}]);return;}
       S.dcvMsg=recs.some(r=>r.type!=='TXT'&&has(r))?'確認用のTXTレコードが見つかりません。指定の値が、TXT以外のタイプで登録されています'
         :recs.some(r=>r.type==='TXT'&&has(r))?'確認用のTXTレコードが見つかりません。指定の値が、「_acme-challenge」以外の名前で登録されています'
@@ -2757,7 +2760,7 @@ document.addEventListener('click',e=>{
   else if(a==='domSearch'){
     const name=$('domName').value.trim().toLowerCase(),tld=$('domTld').value,full=name+tld;
     let status='ok',msg='';
-    if(name.length<3||name.length>30||!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name)){status='invalid';msg='英小文字・数字・ハイフンの3〜30文字で、先頭と末尾はハイフン以外にしてください';}
+    if(name.length<1||name.length>63||!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name)){status='invalid';msg='英小文字・数字・ハイフンの1〜63文字で、先頭と末尾はハイフン以外にしてください';}
     else if(TAKEN.includes(name)||full==='pixeldo.com')status='taken';
     S.ds={name,tld,full,status,msg};save();render();
   }
