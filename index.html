@@ -988,7 +988,7 @@ function browserHTML(){
   const sr=searchResult();if(sr.notes)N.push(sr.notes);
   const fn={order:orderDemo,review:reviewDemo,coupon:couponDemo,csrf:csrfIntro,idor:idorIntro,session:sessionIntro,signup:signupDemo,login:loginDemo,cert:certOkDemo,skimmer:skimmerDemo,apikey:apikeyDemo}[kind];
   if(fn)add(fn());
-  const page=`<div class="store-head">${spr(IC.shop,2.5,'')}<span class="sh-name"><span class="nm">骨董ピクセル堂</span><span class="sh-tag">骨董と古道具のネットショップ</span></span><span class="cart">カート ${S.cart||0}</span></div>
+  const page=`${S.day>=4&&S.day<=11?'<div class="small" style="background:#7a5b00;color:#fff;padding:4px 10px">検証環境（ダミーデータ）</div>':''}<div class="store-head">${spr(IC.shop,2.5,'')}<span class="sh-name"><span class="nm">骨董ピクセル堂</span><span class="sh-tag">骨董と古道具のネットショップ</span></span><span class="cart">カート ${S.cart||0}</span></div>
       <div class="hero"><span class="hero-t">骨董と古道具、あつめました。</span><span class="hero-s">明治の柱時計から、藍の小皿まで。</span></div>
       <div class="store-search"><input type="text" id="shopQ" placeholder="商品名で検索" value="${esc(S.shopQ||'')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-act="doSearch">検索</button></div>
       <div class="store-body">${sr.page}</div>${P.join('')}
