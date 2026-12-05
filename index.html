@@ -1223,7 +1223,7 @@ function signupDemo(){
   let n='';
   if(r)n=r.made?note('結果',`<p><b>${r.made}件 登録成功</b></p><p>${r.mode==='count'?'WAFは数えただけで、1件も止めていない':'人間かどうかを確かめないので、いくらでも作れてしまった'}</p><div class="dbdump">${r.list.map(m=>'<div>'+esc(m)+'</div>').join('')}<div>…ほか約${r.made-r.list.length}件</div></div>`,'danger')
     :r.mode==='block'?note('結果','<p><b>0件</b>　WAFが、登録フォームへの送信をすべて止めた</p><p>ただし、本物のお客さんも会員登録できない</p>')
-    :note('結果','<p><b>0件</b>　入口のWAFが、人間か確かめる画面を出した</p><p>プログラムは答えられず、登録まで進めない</p>','ok');
+    :note('結果','<p><b>0件</b>　入口のWAFが、人間か確かめる画面を出した</p><p>ふつうのプログラムは答えにくく、登録まで進みにくい（解く業者やAIもいるので、回数制限などと重ねる）</p>','ok');
   return {page,notes:n+how};
 }
 function loginDemo(){
@@ -1232,7 +1232,7 @@ function loginDemo(){
     <div class="signup-form"><input disabled value="tanaka@example.com"><input disabled placeholder="パスワード"></div>
     <button class="btn" disabled style="margin-top:8px">ログイン</button>
     ${stopped?'<p class="pg-err"><b>429 Too Many Requests</b>　アクセスが多すぎます。しばらくしてからお試しください。</p>':n0?'<p class="pg-err">メールアドレスかパスワードが違います。</p>':''}</div></div>`;
-  const how=note('再現：tanaka さんのアカウントを狙う',`<p>パスワードを次々に試します。試した回数：<b>${n0.toLocaleString()}</b></p><div class="acts"><button class="btn primary" data-act="bruteTry">パスワードを100回試されたらどうなるか見る</button></div>`);
+  const how=note('再現：tanaka さんのアカウントを狙う',`<p>パスワードを次々に試します。試した回数：<b>${n0.toLocaleString()}</b></p><div class="acts"><button class="btn primary" data-act="bruteTry">パスワードを100回試されたらどうなるか見る</button><button class="btn" data-act="bruteWait">5分進める（制限がリセット）</button></div>`);
   let n='';
   if(r)n=stopped?(r.at<=10?note('結果',`<p><b>${r.at}回で止まった</b></p><p>ただし、会社やカフェのように同じ接続元を共有するお客さんたちも、何人かがログインしただけで止められる</p>`)
       :note('結果',`<p><b>${r.at}回で止まった</b></p><p>入口のWAFが、回数を超えた相手を止めた。総当たりが成り立たない</p>`,'ok'))
@@ -1245,7 +1245,7 @@ function dosDemoHTML(){
   const r=S.dosRes,load=r?r.load:8,col=load>90?'var(--danger)':load>60?'var(--gold)':'var(--safe)';
   if(r)cNotes.push(r.down?note('結果',`<p><b>サーバーダウン</b></p><p>${r.big?'大きくしたサーバーも、量で押し切られた':'来た分をそのまま受けたので、量で押し切られた'}。本物のお客さんも開けない</p>`,'danger')
     :r.strict?note('結果',`<p><b>耐えた（負荷 ${load}%）</b></p><p>ただし、ふつうに買い物するお客さんも「アクセスが多すぎます」と止められる</p>`)
-    :note('結果',`<p><b>耐えた（負荷 ${load}%）</b></p><p>入口のWAFが、決めた回数を超えた相手を止めた</p>`,'ok'));
+    :note('結果',`<p><b>耐えた（負荷 ${load}%）</b></p><p>入口のWAFが、決めた回数を超えた相手を止めた。キャッシュは静的ページに効くが、毎回ちがう検索語の負荷は減らない</p>`,'ok'));
   cNotes.push(note('再現：大量アクセス','<p>お店に、大量のアクセスを一気に送ります。</p><div class="acts"><button class="btn primary" data-act="dosFire">大量アクセスが来たらどうなるか見る</button></div>'));
   return `<div class="sec" data-focus><h3>サーバーの負荷</h3><div class="pg-b"><div class="mon-h">アクセス状況</div>
     <div class="meter"><div class="meter-bar" style="width:${Math.min(100,load)}%;background:${col}"></div></div>
@@ -1271,7 +1271,7 @@ function scrapeDemoHTML(){
   if(demoOff())return '';
   const fixed=edgeOn()&&S.cfg.inf.bot==='challenge',r=S.scrapeRes;
   if(r)cNotes.push(r.all?note('結果',`<p><b>全240点の商品を取得できた</b></p><p>${r.ua?'ふつうのブラウザの名前を名乗っただけで、すべて通った。':''}写真・説明・値段を丸ごと集められる。そっくりの偽サイトも作れてしまう</p>`,'danger')
-    :note('結果',`<p><b>${r.got}件で止まった</b></p><p>入口がボットと判定して、ブラウザかどうかの確認を出した</p>`,S.cfg.inf.crawler==='block'?'':'ok'));if(r&&!r.all)cNotes.push(demoGap());
+    :note('結果',`<p><b>${r.got}件で止まった</b></p><p>入口がボットと判定して確認を出し、機械的な取得は続けられなくなった</p>`,S.cfg.inf.crawler==='block'?'':'ok'));if(r&&!r.all)cNotes.push(demoGap());
   cNotes.push(note('再現：商品ページを集める','<p>プログラムで、商品ページを番号順に全部取りに行きます。</p><div class="acts"><button class="btn primary" data-act="scrapeRun">全商品のページを自動で集められたらどうなるか見る</button></div>'));
   const row=(n,ok)=>`<div class="wafrow ${ok?'pass':'block'}"><b>${ok?'通過':'ブロック'}</b><code>198.51.100.77　GET /items/${n}${ok?'':'　ボットと判定'}</code></div>`;
   const gap=t=>`<p class="small muted" style="padding:2px 12px;margin:0">${t}</p>`;
@@ -1311,7 +1311,7 @@ function dbLogHTML(){
   const tail=!open?['LOG:  connection received: host=10.0.1.15','LOG:  connection authorized: user=app database=shop']:r?ext('203.0.113.99'):ext('198.51.100.77');
   const log=P+'tail -2 /var/log/postgresql/postgresql-14-main.log\n'+tail.join('\n')+'\n'+P+'echo "認証失敗 累計 / 直近1時間"\n'+(r?'2318 / '+(open?'1':'0'):'2317 / 2300')+'\n'+P+'<span class="cur">▋</span>';
   return `<div class="sec" data-focus><h3>データベースの接続の記録</h3>
-    <div class="term" style="margin-bottom:10px"><div class="term-h">shop-db-01 — ターミナル（SSH）</div><pre class="term-b">${log}</pre></div></div>`;
+    <div class="term" style="margin-bottom:10px"><div class="term-h">shop-db-01 — ターミナル（踏み台経由）</div><pre class="term-b">${log}</pre></div></div>`;
 }
 /* --- 第4章 運用編（サイトタブに出るもの） --- */
 // 19日目：入口の証明書が期限切れ。お店はHSTSを出しているので、ブラウザは警告のページを出し、先へ進ませない
@@ -1887,7 +1887,7 @@ function registrarHTML(){
   if(live&&S.day>=24)h+=`<div class="sec"><h3>ドメインの保護</h3>
     <div class="row"><div class="desc">移管ロック<span class="note">ほかのドメイン会社へ移す申請を、受け付けません（認証コードがあっても止まります）</span></div>${infSw('regLock')}</div>
     <div class="row"><div class="desc">アカウントの2段階認証<span class="note">ログインのとき、パスワードに加えて、手元の端末に届く確認コードが要ります</span></div>${infSw('reg2fa')}</div>
-    <div class="row"><div class="desc">DNSの変更を凍結<span class="note">レコードの追加・変更・削除を、すべて受け付けません</span></div>${infSw('dnsFreeze')}</div></div>`;
+    <div class="row"><div class="desc">DNSの変更を凍結<span class="note">レコードの追加・変更・削除を、すべて受け付けません。移管も止まりますが、証明書の自動更新（DNS-01）も止まります</span></div>${infSw('dnsFreeze')}</div></div>`;
   return h;
 }
 
@@ -2012,7 +2012,7 @@ function cloudVpcHTML(){
   const i=S.cfg.inf,pub=i.dbNet!=='private',rt=i.privRoute||'none';
   let h=`<div class="sec"><h3>リソースマップ</h3>${intro('お店のネットワーク（VPC）です。サブネット（区画）ごとに、置いたサーバーと、外への道（ルート表）が決まります。')}${vpcMapSVG()}</div>`;
   h+=`<div class="sec"><h3>shop-db-01</h3>
-    <div class="row"><label class="desc" for="inf-dbNet">サブネット<span class="note">変えると、いったん止めて、ディスクの写しから、選んだサブネットに作り直します（データは引き継ぎます）</span></label>${infSel('dbNet',[['public','public-a（10.0.1.0/24）'],['private','private-a（10.0.2.0/24）']])}</div>
+    <div class="row"><label class="desc" for="inf-dbNet">サブネット<span class="note">変えると、いったん止めて作り直すため数分止まります（データは引き継ぎます）</span></label>${infSel('dbNet',[['public','public-a（10.0.1.0/24）'],['private','private-a（10.0.2.0/24）']])}</div>
     <div class="row"><div class="desc">パブリックIPアドレス<span class="note">${pub?DB_PUB_IP:'なし（private-a では割り当てません）'}</span></div></div>
     <div class="row"><div class="desc">セキュリティグループ<span class="note">sg-db（受け付ける相手は「ファイアウォール」で設定します）</span></div><button class="btn" data-act="sub" data-sub="fw">ファイアウォールを開く</button></div></div>`;
   h+=`<div class="sec"><h3>NATゲートウェイ</h3>`+(i.nat?`<div class="row"><div class="desc">nat-07c2<span class="note">置き場所：public-a　パブリックIPアドレス 203.0.113.88</span></div><span class="small msg-ok">稼働中</span></div></div>`
@@ -2068,7 +2068,7 @@ function certCloudHTML(){
   h+=`<div class="row"><div class="desc">3. 設置<span class="note">秘密鍵といっしょに設置済み</span></div><button class="link" data-act="reinstall">設置し直す</button></div>`;
   h+=`<div class="capanel"><p class="small muted" style="margin:0 0 6px">設置した証明書</p><div class="kv"><span>対象</span><b>${D}</b><span>発行者</span><b>${self?D+'（自己署名）':ca.n+'（中間CA：'+ca.ica+'）'}</b><span>有効期間</span><b>${self?'10年':ca.v}</b><span>ファイル</span><b>${c.installed==='fullchain'?'fullchain.crt':'server.crt'}</b></div></div>`;
   if(!self&&S.day>=19)h+=`<div class="row"><div class="desc">有効期限<span class="note">${c.autoRenew?'90日後（期限の30日前に、自動で更新）':S.day===19?'今日まで（切れました）':'90日後'}</span></div></div>
-    <div class="row"><div class="desc">自動更新（ACME）<span class="note">期限の30日前に、このサーバーが認証局へ申請し直し、このサーバーと入口（CDN）の両方に設置し直します。オンにしたとき切れていれば、すぐに取り直します</span></div>${sw('autorenew',!!c.autoRenew,false)}</div>`;
+    <div class="row"><div class="desc">自動更新（ACME）<span class="note">期限の30日前に、DNSでの所有確認（DNS-01）を使って認証局へ申請し直し、このサーバーと入口（CDN）の両方に設置し直します。DNSの変更を凍結すると、この確認ができなくなります。オンにしたとき切れていれば、すぐに取り直します</span></div>${sw('autorenew',!!c.autoRenew,false)}</div>`;
   h+=`<div class="row"><div class="desc">HTTPSの有効化は「通信設定」で行います</div><button class="btn" data-act="sub" data-sub="net">通信設定を開く</button></div>`;
   return h+'</div>';
 }
@@ -2812,10 +2812,11 @@ document.addEventListener('click',e=>{
     S.botRes={mode,made:pass?100:0,list};save();render();
     if(pass&&!S.seenBot){S.seenBot=true;save();say([{who:SHIRO,t:'人間かどうかを確かめないから、プログラムで何件でも作れちゃう'},{who:SHIRO,t:'「管理」タブの『良えWS』で、入口（CDN）とWAFを用意して止めよう'}]);}}
   else if(a==='bruteTry'){const lim=edgeOn()?Number(c.inf.wafLogin||0):0,next=(S.bruteN||0)+100;
-    if(lim&&next>=lim){S.bruteN=lim;S.bruteRes={stopped:true,at:lim};}else{S.bruteN=next;S.bruteRes={stopped:false};}save();render();
+    if(lim&&next>lim){S.bruteN=lim;S.bruteRes={stopped:true,at:lim+1};}else{S.bruteN=next;S.bruteRes={stopped:false};}save();render();
     if(!S.bruteRes.stopped&&!S.seenBrute){S.seenBrute=true;save();say([{who:SHIRO,t:'何回失敗しても止まらないから、試し放題だ'},{who:SHIRO,t:'『良えWS』の「WAF」で、ログインの回数を制限しよう'}]);}}
+  else if(a==='bruteWait'){S.bruteN=0;S.bruteRes=null;save();render();}
   else if(a==='dosFire'){const i=c.inf,n=edgeOn()?i.wafRate:'0',held=n==='2000'||n==='100';
-    S.dosRes=held?{load:n==='100'?12:i.cache?30:55,down:false,strict:n==='100'}:{load:100,down:true,big:i.size==='l'};save();render();pcFocus($('p-console'));
+    S.dosRes=held?{load:n==='100'?12:55,down:false,strict:n==='100'}:{load:100,down:true,big:i.size==='l'};save();render();pcFocus($('p-console'));
     if(!held&&!S.seenDos){S.seenDos=true;save();say([{who:SHIRO,t:'一気に送られると、サーバーが落ちちゃう'},{who:SHIRO,t:'『良えWS』の「WAF」で、サイト全体の回数を決めよう'}]);}}
   else if(a==='wafEnc'){S.wafEnc=!S.wafEnc;S.wafRes=null;save();render();}
   else if(a==='wafSend'){const enc=!!S.wafEnc,pass=!edgeOn()||(enc&&!c.inf.wafDecode),fixed=c.code.defense==='layered';S.wafRes={pass,enc,noEdge:!edgeOn()};save();render();pcFocus($('p-console'));
