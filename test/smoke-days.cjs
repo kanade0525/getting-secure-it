@@ -11,7 +11,7 @@ const SAFE = { ca: 'free', keyMade: true, token: 'ABCD-EFGH', issued: true, inst
 const save6 = { rev: 2, day: 6, phase: 'fix', tab: 'console', voices: [{ who: 'たなか', t: 'a', day: 2, unread: false }, { who: '監視', sys: true, t: 'b', day: 6, unread: false }], badge: {}, cart: 0, chatLog: [], last: null, domain: 'neko.shop', ds: null, whois: true, dnsOk: true, dns: [{ type: 'A', name: '@', value: '203.0.113.24' }], svc: 'hub', sub: 'server', cfg: SAFE };
 const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  ', what); if (!cond) fails.push(what); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const errs = [];
   const open = async (hash, st, w, h) => { const p = await b.newPage({ viewport: { width: w || 390, height: h || 844 }, reducedMotion: 'reduce', deviceScaleFactor: 2 }); p.on('pageerror', e => errs.push(String(e))); await p.goto(URL); await p.evaluate(x => { localStorage.clear(); if (x) localStorage.setItem('gsi-demo-v2', x); }, st ? JSON.stringify(st) : null); await p.goto(URL + (hash || '')); await p.reload(); return p; };
   const state = p => p.evaluate(() => JSON.parse(localStorage.getItem('gsi-demo-v2') || 'null'));

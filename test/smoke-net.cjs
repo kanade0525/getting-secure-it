@@ -18,7 +18,7 @@ const getPlan = async browser => {
 const seed = (day, phase, c, rec, last) => ({ rev: 4, day, phase, step: 'net', tab: 'shop', voices: [], badge: {}, traps: [], cart: 0, chatLog: [], last: last || null, domain: 'pixeldo.shop', ds: null, whois: true, dnsOk: true, dnsVal: '', dnsMsg: '', dns: [rec], svc: 'hub', sub: 'server', cfg: c });
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const errors = [], fails = [];
   const check = (day, what, ok) => { if (!ok) { fails.push(day + '日目: ' + what); log('NG', day + '日目', what); } };
   const PLAN = await getPlan(browser);

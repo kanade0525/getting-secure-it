@@ -18,7 +18,7 @@ const OTHERS = {
 const GAME = /\d+日目|攻撃者|トラップ|シロ|だよ|しよう|してね|ゲーム|『/;   // 『』は、ゲームの文（セリフやメモ）で固有名称をくくる書き方。ディスプレイの中には出ない
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const fails = [], errors = [];
   const p0 = await browser.newPage(); await p0.goto(URL + '#debug');
   const PLAN = await p0.evaluate(() => { const G = window.GSI_DEBUG, o = {}; for (let n = 0; n <= G.lastDay; n++) o[n] = { bad: G.cfgForDay(n), good: G.cfgForDay(n + 1), dnsBad: G.dnsForDay(n), dnsGood: G.dnsForDay(n + 1) }; return o; });
