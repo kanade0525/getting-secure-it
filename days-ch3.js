@@ -27,11 +27,11 @@ const D={
     {who:SHIRO,t:'登録フォームが、人間かどうかを確かめずに、何件でも受け付けてる'},
     {who:SHIRO,t:'サイトタブの会員登録で、まとめて登録を試してみて。何件でも通っちゃう'},
     {who:SHIRO,t:'ここからは、お店のプログラムを書き換える話じゃない。お店の手前に「入口」を置いて、そこで止めるんだ'},
-    {who:SHIRO,t:'「管理」タブの『良えWS』で「入口（CDN）」を作ろう。作ったら、ドメインの向き先を入口に変えて、「WAF」で会員登録に人間確認をかける'}
+    {who:SHIRO,t:'「管理」タブの『良えWS』で「入口（CDN）」を作ろう。作ったら、入口の証明書を用意してからドメインの向き先を入口に変え、「WAF」で会員登録に人間確認をかける'}
   ],
   demo:{kind:'signup'},
-  where:c=>!inf(c).edge?{svc:'cloud',sub:'edge'}:c.dnsTo!=='edge'?{svc:'registrar'}:{svc:'cloud',sub:'waf'},
-  solve(c){c.inf.edge=true;c.inf.wafSignup='captcha';},
+  where:c=>!inf(c).edge||!inf(c).edgeCert||inf(c).edgeCert==='none'?{svc:'cloud',sub:'edge'}:c.dnsTo!=='edge'?{svc:'registrar'}:{svc:'cloud',sub:'waf'},
+  solve(c){c.inf.edge=true;c.inf.edgeCert='imported';c.inf.originProto='https';c.inf.wafSignup='captcha';},
   success:()=>[{who:SHIRO,t:'自動の大量登録は、入口で止まるようになった。12日目クリア！'},{who:SHIRO,t:'入口とWAFは、これからも使うよ。お店のプログラムを触らずに、設定だけで守りを足せる場所だ'},{who:SHIRO,t:'ただ、サーバーのIPアドレスは、今までのDNSの記録で知られている。入口を通らずに直接来る道は、まだ残ってるんだ。それはまた今度ね'}],
   check(c){
     const i=inf(c),atk={k:'info',t:'登録フォームへ自動で大量送信',m:'a>s*3'};
@@ -43,6 +43,8 @@ const D={
     if(c.dnsTo!=='edge')return {ok:false,pkt:'登録 ×大量',
       why:c.dnsTo==='both'?'古い向き先（サーバーのIPアドレスを指す A レコード）が残っていて、半分は入口を通らない。『おなまえや.com』のDNSで、古い A レコードを消そう':'入口は作れた。でもドメインはまだサーバーを直接指していて、誰も入口を通っていない。『おなまえや.com』のDNSに、入口のアドレスを指す ALIAS レコードを足して、古い A レコードを消そう',
       lines:[{k:'info',t:'登録フォームへ自動で大量送信（入口を通らず、サーバーへ直接）',m:'a>s~*3'},{k:'bad',t:'でたらめな会員が次々に作られた',m:'-'},{k:'bad',t:'1日で約1000件',m:'-'}]};
+    if(!i.edgeCert||i.edgeCert==='none')return {ok:false,blocked:true,trap:'証明書を用意せずにDNSを入口へ向けた',voices:[{who:'やまだ',t:'お店を開いたら「この接続ではプライバシーが保護されません」と出ます。'}],why:'入口に証明書がないままDNSを向けると、お客さんのブラウザが警告を出す。入口の画面で証明書を用意しよう',lines:[atk,{k:'bad',t:'入口が証明書を出せない'},{k:'bad',t:'お客さんが警告で引き返す'}]};
+    if(i.originProto==='http')return {ok:false,pkt:'平文',why:'入口からサーバーへの接続がHTTP（平文）のまま。入口の画面でHTTPS（証明書を検証）にしよう',lines:[atk,{k:'bad',t:'入口とサーバーの間は平文で流れる'}]};
     if(i.wafSignup==='count')return {ok:false,pkt:'登録 ×大量',trap:'WAFのルールを「数えるだけ」にした',
       why:'「数えるだけ」は、ようすを見るための設定。記録は残るけど、1件も止めない。人間か確かめる設定にしよう',
       lines:[atk,{k:'bad',t:'WAFは数えただけで、すべて通した',m:'-'},{k:'bad',t:'でたらめな会員が次々に作られた',m:'-'}]};
