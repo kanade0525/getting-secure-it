@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Getting Secure It デモ</title>
+<title>Getting Secure It</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#14161f">
@@ -855,7 +855,7 @@ function render(){
 function renderHeader(){
   $('shopIcon').innerHTML=spr(IC.shop,2.5);
   $('chapLabel').textContent=chapterOf(S.day);
-  $('dayLabel').textContent=S.day===0?((S.phase==='intro'||S.phase==='setup')?'0日目　オープン準備':'0日目　オープン'):DAYS[S.day].title;
+  $('dayLabel').textContent=S.day===0?((S.phase==='intro'||S.phase==='setup')?'0日目　オープン準備':'0日目　オープン'):DAYS[S.day].title+(S.day>=19?'（開店から'+(S.day+72)+'日目）':'');
 }
 function renderTabs(){
   document.querySelectorAll('.tabs button').forEach(b=>{
@@ -1271,7 +1271,7 @@ function scrapeDemoHTML(){
   const gap=t=>`<p class="small muted" style="padding:2px 12px;margin:0">${t}</p>`;
   let rows;
   if(r)rows=r.all?row(1,1)+row(2,1)+row(3,1)+gap('…')+row('240',1):row(1,1)+gap(`…ほか ${r.got-1} 件`)+row(r.got+1,0)+row(r.got+2,0);
-  else rows=fixed?gap('記録はまだありません'):row(1,1)+row(2,1)+row(3,1)+gap('…ほか 1,237 件');
+  else rows=fixed?gap('記録はまだありません'):row(1,1)+row(2,1)+row(3,1)+gap('…ほか 237 件');
   return `<div class="sec" data-focus><h3>入口の記録</h3>${rows}</div>`;
 }
 // 17日目：サーバーの管理用ログイン（SSH）の記録。サーバーのIPアドレスへ直接来る相手は、入口を通らない
@@ -1494,7 +1494,7 @@ function searchResult(){
   const r=S.shopRes;
   const card=p=>`<div class="item">${spr(IC[p.icon],3,p.name)}<div class="iname small">${esc(p.name)}</div><div class="iprice small">${esc(p.price)}</div>${p.nfs?'<span class="inote small">お店のお守りです</span>':'<button class="btn mini" data-act="cart">カートに入れる</button>'}</div>`;
   const grid=rows=>`<div class="grid">${rows.map(card).join('')}</div>`;
-  if(!r)return {page:'<p class="sres-h">店主のおすすめ</p>'+grid(CATALOG)};
+  if(!r)return {page:'<p class="sres-h">店主のおすすめ（全240点から）</p>'+grid(CATALOG)};
   const q=r.q==null?(S.shopQ||''):r.q;
   if(r.leak)return {page:`<p class="sres-h">「${esc(q)}」の検索結果：${r.members.length}件</p><div class="sres">${r.members.map(m=>`<div class="leakrow"><span>${esc(m.name)}</span><span class="lmail">${esc(m.mail)}</span></div>`).join('')}</div>`,
     notes:note('解説：いま起きたこと','<p><b>検索結果に、会員の個人情報が出てきてしまった</b></p>','danger')};
@@ -2382,7 +2382,7 @@ function noticeSheet(id){
 // 全部クリアしたあとに「つづきから」で開く、まとめ。エンディングとエンドロールは、ここからもう一度見られる
 function showEnd(){
   S.phase='end';save();render();
-  showModal(`<h2 id="mTitle">全${LAST_DAY}日、守りきった！</h2>
+  showModal(`<h2 id="mTitle">本編${LAST_DAY}日、守りきった！</h2>
     <p>骨董ピクセル堂は、通信・アプリの中身・防壁・運用のすべてを守れるお店になりました。</p>
     <p class="muted small">きみが身につけた守り</p>
     <ul>
@@ -2767,7 +2767,7 @@ document.addEventListener('click',e=>{
       if(!as.length)S.relMsg=esc(S.domain)+' に A レコード（名前 @）がありません。DNSに、このサーバーのIPアドレス（'+SERVER_IP+'）を登録してください';
       else if(!as.some(r=>r.value===SERVER_IP))S.relMsg=esc(S.domain)+' の A レコードは '+esc(as[0].value)+' です。このサーバーのIPアドレス（'+SERVER_IP+'）にしてください';
       else{S.relMsg='';S.dnsOk=true;S.phase='day0';S.cleared=Math.max(S.cleared,0);save();render();
-        say([{who:SHIRO,t:'リリースおめでとう！ これで誰でも '+S.domain+' からお店に来られる'},{who:YOU,t:'……いま、また鈴が鳴らなかった？'},{who:SHIRO,t:'気のせいだよ。それより、そのお店、ちゃんと守れてる？'},{who:YOU,t:'守る？ 何から？'},{who:SHIRO,t:'まあ、すぐにわかるよ'}],()=>startDay(1));return;}
+        say([{who:SHIRO,t:'リリースおめでとう！ これで誰でも '+S.domain+' からお店に来られる'},{who:YOU,t:'……いま、また鈴が鳴らなかった？'},{who:SHIRO,t:'気のせいだよ。それより、そのお店、ちゃんと守れてる？'},{who:YOU,t:'守る？ 何から？'},{who:SHIRO,t:'まあ、すぐにわかるよ'},{who:'',t:'――翌朝。お店の最初の営業日が始まった'}],()=>startDay(1));return;}
       save();render();
     },RM?200:1400);
   }
@@ -2909,7 +2909,7 @@ function showTitle(confirm){
   titleConfirm=confirm;
   Q=[];showing=false;clearInterval(typing);typing=null;setTalking(false);hideModal();hideToast();
   const sv=hasSave();
-  const info=(S.phase==='end'?'全'+LAST_DAY+'日クリア':(S.day+'日目'))+(S.domain?'　'+esc(S.domain):'');
+  const info=(S.phase==='end'?'本編'+LAST_DAY+'日クリア':(S.day+'日目'))+(S.domain?'　'+esc(S.domain):'');
   const pick=DEBUG||(sv&&S.cleared>=0),PICK=pick?'<button role="menuitem" data-t="days">日を選ぶ</button>':'';
   let menu;
   if(loadFail)menu=`<p class="tq">前回の記録を読み込めませんでした。お店の更新と重なったのかもしれません。読み込み直すと、続きから遊べることがあります。</p><button role="menuitem" data-t="reload">読み込み直す</button><button role="menuitem" data-t="wipe">記録を消して、はじめから</button>`;
@@ -2929,7 +2929,7 @@ function showTitle(confirm){
     <div class="thead"><p class="tkick">骨董ピクセル堂を守れ</p><h1 class="tname">Getting<br>Secure It</h1></div>
     <div class="scene" style="width:${TS.w*sc}px;height:${TS.h*sc}px" aria-label="夜の街角に建つ、骨董ピクセル堂" role="img"><img src="title.png" alt="" width="${TS.w*sc}" height="${TS.h*sc}">${chars}</div>
     <div class="tmenu"><p class="tsub">ネットショップを、1日ずつ守っていこう</p>
-      <div class="menu" role="menu" aria-label="メニュー">${menu}</div><p class="tver" data-t="ver">全4章・${LAST_DAY}日（通信／アプリ／防壁／運用）${DEBUG?'　デバッグ中':''}</p></div></div>`;
+      <div class="menu" role="menu" aria-label="メニュー">${menu}</div><p class="tver" data-t="ver">全4章・本編${LAST_DAY}日＋0日目（通信／アプリ／防壁／運用）${DEBUG?'　デバッグ中':''}</p></div></div>`;
   title.hidden=false;
   const f=title.querySelector('button');if(f)f.focus();
 }

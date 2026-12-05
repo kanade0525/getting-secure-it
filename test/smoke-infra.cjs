@@ -286,7 +286,7 @@ const check = (what, ok) => { if (ok) return; fails.push(what); log('NG', what);
   check('曲：最後の場面が始まると止まる', !(await mu()).playing);
   await shot('roll-end');
   await page.click('#roll [data-act="rollTitle"]'); await page.waitForTimeout(100);
-  check('エンドロールのあと、タイトルへ戻る', (await page.locator('#title').isVisible()) && /全25日クリア/.test(await page.locator('#title').innerText()));
+  check('エンドロールのあと、タイトルへ戻る', (await page.locator('#title').isVisible()) && /本編25日クリア/.test(await page.locator('#title').innerText()));
   // つづきから：まとめ → エンディングをもう一度
   await page.click('.menu button[data-t="cont"]'); await page.waitForTimeout(100);
   check('クリア後の「つづきから」で、まとめが出る', /守りきった/.test(await page.locator('#sheet').innerText()) && (await page.locator('#sheet [data-act="ending"]').isVisible()));
