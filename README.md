@@ -76,6 +76,8 @@ node ~/.claude/skills/pxl-pixel-art/bin/pxl.js build art/gsi-iso.px.js
 
 ## テスト
 
+各テストが保証すること／しないこと：smoke-net は通信タブの進行、smoke-site はデモ表示、smoke-app はアプリ編の誤ったPR→取り消し→正しいPR、smoke-days は日選択と朝設定の判定を確かめます。実ブラウザでの全日通しプレイや、対策画面のすべての操作までは保証しません。
+
 Playwright で実際に操作して確かめます（CI では走りません。手元で、変えた所に関係するものだけ）。
 
 前提：`npm install` で Playwright を入れ、スクショ出力先フォルダを作っておきます。Chrome の場所は環境変数 `CHROME_PATH` で差し替えられます（既定は macOS の Google Chrome）。

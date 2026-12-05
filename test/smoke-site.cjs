@@ -4,6 +4,7 @@
 //   ・未対策なら「まずいこと」のメモが出る／対策後なら出ず、「防げた」のメモが出る
 //   ・管理タブ：未対策なら、対策を入れる場所（ブラウザのタブか、良えWSの小メニュー）に案内の矢印が立つ／対策後は立たない
 //   node test/smoke-site.cjs <index.html のあるフォルダ または URL> <スクショの出力先> [日,日,...]
+if(process.argv[4]&&process.argv[4].split(',').map(Number).some(n=>!Number.isInteger(n)||n<1||n>25)){console.error('存在しない日が指定されました:',process.argv[4]);process.exit(1);}
 const { chromium } = require('playwright');
 const path = require('path');
 const DIR = process.argv[2], OUT = process.argv[3], ONLY = process.argv[4] ? process.argv[4].split(',').map(Number) : null;
