@@ -10,7 +10,7 @@
 
 | サービス | たとえると | ここで入れる対策 |
 | --- | --- | --- |
-| おなまえや.com | ドメイン会社 | ドメインの取得・DNS（0・1日目。12日目は、入口の名前へ向ける ALIAS レコード）、移管ロックと2段階認証（24日目） |
+| おなまえや.com | ドメイン会社 | ドメインの取得・DNS（0・1日目。12日目は入口の名前へ向ける ALIAS レコード、19日目以降は証明書自動更新の所有確認、24日目は移管ロック・2段階認証・DNS凍結） |
 | 良えWS | AWS のようなクラウド | 証明書・通信設定（1〜3・19・22日目）、入口（CDN）・WAF（12〜16日目）、ファイアウォール（17・18・25日目）、VPC（18日目。リソースマップ・サブネット・NATゲートウェイ・ルート表）、サーバーの更新（20日目）、シークレット（23日目）、監視（25日目） |
 | 認証局 | 証明書の発行元 | 証明書の発行（1日目） |
 | Cithub（キットハブ） | GitHub のようなコード置き場 | コードの修正をプルリクエストでマージする（4〜11・15・21・23日目）。入れた修正はコミット履歴に残る |
@@ -38,6 +38,10 @@ WAF のレート制限のような値は、管理画面で選び直せます。�
 | `art/gsi.px.js` | 追加素材の元データ（pxl 形式） |
 | `art/gsi-net.px.js` | 通信図の素材の元データ（機器・パケット・盾など） |
 | `art/gsi-title.px.js` | タイトルのジオラマ（アイソメ）・お店のアイコン・ファビコンの元データ |
+| `art/gsi-iso.px.js` | アイソメ素材の元データ |
+| `test/*.cjs` | Playwright の smoke テスト |
+| `.github/workflows/pages.yml` | 構文チェックと GitHub Pages へのデプロイ |
+| `package.json` | テスト用依存（Playwright）の固定 |
 | `title.png` `favicon.png` `apple-touch-icon.png` | 上の元データから作った画像（下の手順で作り直す） |
 | `opening.png` | オープニングのお店の中（元データは `art/gsi.px.js` の `opening`。`art/out/scenes/opening.png` を置く） |
 
@@ -50,13 +54,17 @@ node ~/.claude/skills/pxl-pixel-art/bin/pxl.js build art/gsi-title.px.js
 cp art/out/scenes/title.png title.png
 cp art/out/sprites/favicon.png favicon.png
 cp art/out/sprites/touch.png apple-touch-icon.png
+node ~/.claude/skills/pxl-pixel-art/bin/pxl.js build art/gsi.px.js
+cp art/out/scenes/opening.png opening.png
+node ~/.claude/skills/pxl-pixel-art/bin/pxl.js build art/gsi-net.px.js
+node ~/.claude/skills/pxl-pixel-art/bin/pxl.js build art/gsi-iso.px.js
 ```
 
 お店のアイコン（`shop16`）を変えたら、`sprites.js` の `icons.shop` にも同じ行データを写します。
 
 ## ローカルで動かす
 
-ビルド不要。`index.html` をブラウザで開くだけで動きます。
+ビルド不要。リポジトリ直下のファイル一式を置いて `index.html` をブラウザで開くと動きます（フォントは外部読み込み、画像は同梱PNGを使うため、単体ファイルだけ・オフラインでは見た目が変わります）。
 
 ## 日を選ぶ・デバッグ
 
@@ -70,6 +78,8 @@ cp art/out/sprites/touch.png apple-touch-icon.png
 
 Playwright で実際に操作して確かめます（CI では走りません。手元で、変えた所に関係するものだけ）。
 
+前提：`npm install` で Playwright を入れ、スクショ出力先フォルダを作っておきます。Chrome の場所は環境変数 `CHROME_PATH` で差し替えられます（既定は macOS の Google Chrome）。
+
 ```sh
 node test/smoke.cjs       <フォルダ または URL> <スクショの出力先>            # 0〜3日目を最初から通す
 node test/smoke-infra.cjs <フォルダ または URL> <スクショの出力先> [開始日]   # 12〜25日目とエンディングを、画面の操作だけで通す（トラップも踏む）
@@ -81,4 +91,4 @@ node test/smoke-days.cjs  <フォルダ または URL> <スクショの出力先
 
 ## 公開
 
-`main` に push すると GitHub Actions が構文チェックのうえ GitHub Pages にデプロイします。
+`main` に push すると（手動実行 workflow_dispatch でも）GitHub Actions が構文チェックと必須資産の存在確認のうえ GitHub Pages にデプロイします。

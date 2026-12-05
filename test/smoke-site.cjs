@@ -48,7 +48,7 @@ const DAYS = {
 };
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const errors = [], fails = [];
   const PLAN = await getPlan(browser);
   for (const day of Object.keys(DAYS).map(Number).sort((a, b) => a - b)) {

@@ -5,7 +5,7 @@ const OUT = process.argv[3];
 const URL = /^https?:/.test(DIR) ? DIR : 'file://' + path.join(DIR, 'index.html');
 const log = (...a) => console.log('[smoke]', ...a);
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
