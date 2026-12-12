@@ -18,12 +18,14 @@ const getPlan = async browser => {
 const seed = (day, phase, c, rec, last) => ({ rev: 4, day, phase, step: 'net', tab: 'shop', voices: [], badge: {}, traps: [], cart: 0, chatLog: [], last: last || null, domain: 'pixeldo.shop', ds: null, whois: true, dnsOk: true, dnsVal: '', dnsMsg: '', dns: [rec], svc: 'hub', sub: 'server', cfg: c });
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.GSI_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const errors = [], fails = [];
+  let ran = 0;   // 確かめた日の数（指定した日が1つもなければ、失敗にする）
   const check = (day, what, ok) => { if (!ok) { fails.push(day + '日目: ' + what); log('NG', day + '日目', what); } };
   const PLAN = await getPlan(browser);
   for (const day of Object.keys(PLAN).map(Number)) {
     if (ONLY && !ONLY.includes(day)) continue;
+    ran++;
     const D = PLAN[day], bad = D.bad, good = D.good;
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     page.on('pageerror', e => errors.push(day + '日目: ' + String(e)));
@@ -73,6 +75,7 @@ const seed = (day, phase, c, rec, last) => ({ rev: 4, day, phase, step: 'net', t
     log(`${day}日目 OK  攻撃:${a.steps}+${a.lines}行  対策後:${b.steps}+${b.lines}行  「${a.sub}」`);
     await page.close();
   }
+  if (!ran) fails.push('確かめる日が1つもない（指定：' + (ONLY ? ONLY.join(',') : 'なし') + '）');
   log('page errors:', errors.length ? errors : 'none');
   log(fails.length ? 'FAIL ' + fails.length + '件' : 'ALL PASS');
   await browser.close();

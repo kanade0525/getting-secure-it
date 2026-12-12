@@ -1,0 +1,17 @@
+{
+  "name": "getting-secure-it",
+  "private": true,
+  "description": "Webセキュリティ学習ゲーム。ビルドはなく、package.json はテスト（Playwright）のためだけにある",
+  "scripts": {
+    "test:base": "node test/smoke.cjs . out",
+    "test:infra": "node test/smoke-infra.cjs . out",
+    "test:app": "node test/smoke-app.cjs . out",
+    "test:net": "node test/smoke-net.cjs . out",
+    "test:site": "node test/smoke-site.cjs . out",
+    "test:console": "node test/smoke-console.cjs .",
+    "test:days": "node test/smoke-days.cjs . out"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

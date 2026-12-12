@@ -5,7 +5,7 @@ const OUT = process.argv[3];
 const URL = /^https?:/.test(DIR) ? DIR : 'file://' + path.join(DIR, 'index.html');
 const log = (...a) => console.log('[smoke]', ...a);
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.GSI_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
@@ -30,6 +30,8 @@ const log = (...a) => console.log('[smoke]', ...a);
   const waitPhase = async (p) => { for (let i = 0; i < 100; i++) { const s = await state(); if (s && s.phase === p) return; await page.waitForTimeout(100); } throw new Error('phase not reached: ' + p + ' (now ' + (await state()).phase + ')'); };
   // フェーズに達するまで会話を消しつつ待つ（会話中はログが止まる挙動に対応）
   const settle = async ph => { for (let i = 0; i < 160; i++) { const s = await state(); if (s && s.phase === ph) return; if (await winUp()) await winNext(); await page.waitForTimeout(100); } throw new Error('phase ' + ph + ' not reached; now ' + (await state()).phase); };
+  // 確かめる：違っていたら、その場で止める
+  const must = (ok, what) => { if (!ok) throw new Error('NG: ' + what); };
   const toNext = async () => { for (let i = 0; i < 60; i++) { if (await page.locator('#sheet [data-act="nextDay"]').isVisible()) { await page.click('#sheet [data-act="nextDay"]'); return; } if (await winUp()) await winNext(); await page.waitForTimeout(100); } throw new Error('learn nextDay not shown'); };
 
   // 朝の流れ：お知らせが届く → シロの案内どおり「お知らせ」を開く →「通信」で再生 → 対策フェーズ
@@ -44,19 +46,21 @@ const log = (...a) => console.log('[smoke]', ...a);
   await shot('00-title');
   await page.click('.menu button[data-t="new"]');
   await dismiss();
-  log('setup header:', await header());
+  log('setup header:', await header()); must(/0日目/.test(await header()), '準備の日の見出しに「0日目」が出る');
   // day0: domain
   await tab('console'); await svc('registrar');
   await fill('#domName', 'pixeldo'); await select('#domTld', '.shop'); await page.waitForTimeout(50); await click('#domSearch'); await page.waitForTimeout(50);
   await click('#domBuy'); await dismiss();
   await select('#nrType', 'A'); await fill('#nrName', '@'); await fill('#nrVal', '198.51.100.7'); await click('[data-act="dnsAdd"]');
-  await click('[data-act="dnsDel"][data-i="0"]'); await page.waitForTimeout(30); log('dns after delete:', (await state()).dns.length);
+  await click('[data-act="dnsDel"][data-i="0"]'); await page.waitForTimeout(30); log('dns after delete:', (await state()).dns.length); must((await state()).dns.length === 0, 'DNSのレコードを消せる');
+  await select('#nrType', 'A'); await fill('#nrName', '@'); await fill('#nrVal', 'pixeldo.shop'); await click('[data-act="dnsAdd"]'); await page.waitForTimeout(30);
+  must((await state()).dns.length === 0 && /IPv4/.test(await page.locator('#p-console').innerText()), 'A レコードに IPv4 アドレス以外は登録できない');
   await select('#nrType', 'A'); await fill('#nrName', '@'); await fill('#nrVal', '203.0.113.24'); await click('[data-act="dnsAdd"]');
   await shot('01-registrar');
   await svc('cloud'); await shot('02-cloud-server');
   await click('[data-act="publish"]'); await page.waitForTimeout(500); await dismiss();
   await waitPhase('incident');
-  log('day1 header:', await header());
+  log('day1 header:', await header()); must(/1日目/.test(await header()), '公開すると1日目になる');
   // お知らせを読む前に「通信」を開いても、再生は始まらない（シロが「先にお知らせ」と言う）
   for (let i = 0; i < 160; i++) { const s = await state(); if (s.step === 'read') break; if (await winUp()) await winNext(); await page.waitForTimeout(100); }
   await tab('net'); await page.waitForTimeout(200);
@@ -64,6 +68,7 @@ const log = (...a) => console.log('[smoke]', ...a);
   if ((await state()).phase !== 'incident') throw new Error('お知らせを読む前に再生が始まった');
   await morning();
   log('day1 attacker label:', await page.locator('#netLog .lh.atk').innerText(), '/ button:', await page.locator('#verifyBtn').innerText());
+  must((await page.locator('#netLog .lh.atk').innerText()).trim().length > 0, '1日目：通信に攻撃者が出る');
   await shot('03-net-day1');
   // day1 fix
   await tab('console'); await svc('cloud'); await shot('04-console-cloud-cert');
@@ -73,7 +78,7 @@ const log = (...a) => console.log('[smoke]', ...a);
   log('opened CA tab after CSR download:', (await state()).svc);
   if (!/^(?!.*良えWS).*$/s.test(await page.locator('#p-console .viewport').innerText())) throw new Error('認証局の画面に良えWSの名前が出ている');
   await click('[data-act="apply"]'); await dismiss();
-  const token = (await state()).cfg.token; log('token', token);
+  const token = (await state()).cfg.token; log('token', token); must(/^[A-Za-z0-9_-]{43}$/.test(token), '所有確認の値は43文字');
   await svc('registrar');
   await select('#nrType', 'TXT'); await fill('#nrName', '_acme-challenge'); await fill('#nrVal', token); await click('[data-act="dnsAdd"]');
   await svc('ca'); await click('[data-act="dcv"]'); await page.waitForTimeout(500); await dismiss();
@@ -84,7 +89,7 @@ const log = (...a) => console.log('[smoke]', ...a);
   await click('#https'); await click('#redirect'); await shot('05-cloud-net');
   await click('#verifyBtn'); await settle('clear'); await clearWin(); await shot('06-learn-day1');
   await toNext(); await settle('incident');
-  log('day2 header:', await header());
+  log('day2 header:', await header()); must(/2日目/.test(await header()), '2日目に進む');
   await morning();
   log('day2 attacker label:', await page.locator('#netLog .lh.atk').innerText());
   await shot('07-net-day2');
@@ -92,21 +97,22 @@ const log = (...a) => console.log('[smoke]', ...a);
   await select('#tlsMin', '1.2'); await uncheck('#ci-rc4'); await uncheck('#ci-des3');
   await click('#verifyBtn'); await settle('clear');
   await toNext(); await settle('incident');
-  log('day3 header:', await header());
+  log('day3 header:', await header()); must(/3日目/.test(await header()), '3日目に進む');
   await morning();
   log('day3 attacker label:', await page.locator('#netLog .lh.atk').innerText());
   // trap: hsts 5分（わざと失敗させる）
   await tab('console'); await svc('cloud', 'net'); await click('#hsts');
   await click('#verifyBtn'); await page.waitForTimeout(1500); await clearWin();
-  log('trap voices:', (await state()).voices.length);
+  log('trap voices:', (await state()).voices.length); must((await state()).phase === 'fix' && (await state()).traps.some(x => x.day === 3), '3日目：HSTSを5分にすると、クリアにならず、トラップとして記録される');
   // 正しい設定にして、空いたら「確かめる」を押す
   await tab('console'); await select('#hstsAge', '31536000');
   for (let i = 0; i < 60; i++) { const s = await state(); if (s.phase === 'clear') break; if (await winUp()) { await winNext(); } else { const vb = page.locator('#verifyBtn'); if (await vb.isVisible()) await vb.click(); } await page.waitForTimeout(150); }
   await settle('clear'); await shot('08-day3-clear');
   // 3日目クリア後は、4日目へ進むことだけ確かめる（4日目以降は smoke-net・smoke-site・smoke-infra で確かめる）
   await toNext(); await settle('incident');
-  log('after day3 → day', (await state()).day);
+  log('after day3 → day', (await state()).day); must((await state()).day === 4, '3日目のあとは4日目');
   log('errors:', errors.length ? errors : 'none');
   await browser.close();
   if (errors.length) process.exit(1);
+  log('ALL PASS');
 })().catch(e => { console.error('[smoke] FAIL', e); process.exit(1); });
