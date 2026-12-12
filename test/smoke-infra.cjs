@@ -14,7 +14,7 @@ const fails = [], errors = [];
 const check = (what, ok) => { if (ok) return; fails.push(what); log('NG', what); };
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.GSI_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 664 }, reducedMotion: 'reduce' });
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(m.text()); });
@@ -132,7 +132,7 @@ const check = (what, ok) => { if (ok) return; fails.push(what); log('NG', what);
       await tab('console'); await set('wafLogin', '10'); await verify(13, false, 'ログインの制限を「5分で10回」にした');
       check('13日目：きつすぎると、同じ接続元を共有する法人のお客さまから苦情が届く', (await state()).voices.some(v => v.day === 13 && v.who === '法人のお客さま'));
       await tab('console'); await set('wafLogin', '100');
-      await tab('shop'); await click('[data-act="bruteTry"]'); check('13日目：対策後は、100回で止まる', /100回で止まった/.test(await page.locator('#p-shop').innerText()));
+      await tab('shop'); await click('[data-act="bruteTry"]'); check('13日目：対策後は、100回まで試せて、101回目で止まる', /100回まで試せて、101回目で止まった/.test(await page.locator('#p-shop').innerText()));
       await verify(13, true);
     },
     14: async () => {
@@ -259,10 +259,10 @@ const check = (what, ok) => { if (ok) return; fails.push(what); log('NG', what);
   for (let i = 0; i < 80; i++) { if (await page.locator('#sheet [data-act="nextDay"]').isVisible()) break; if (await winUp()) await winNext(); await page.waitForTimeout(50); }
   check('25日目：解説のボタンが「エンディングへ」', /エンディングへ/.test(await page.locator('#sheet [data-act="nextDay"]').innerText()));
   await page.click('#sheet [data-act="nextDay"]'); await page.waitForTimeout(150);
-  check('エンディング：夜の街角の場面が出て、会話が始まる', (await page.locator('#ending').isVisible()) && (await winUp()) && (await page.locator('#ending .ch').count()) >= 6);
+  check('エンディング：夜の街角の場面が出て、会話が始まる（店長とシロの2人だけ）', (await page.locator('#ending').isVisible()) && (await winUp()) && (await page.locator('#ending .ch').count()) === 2);
   await shot('ending');
   const talk = [], shiro = []; for (let i = 0; i < 60 && (await winUp()); i++) { talk.push(await page.locator('#winText').innerText()); shiro.push(await page.evaluate(() => document.querySelector('#ending .ch[data-cast="shiro"]').className)); await winNext(); await page.waitForTimeout(50); }
-  check('エンディング：会話が流れる（' + talk.length + 'こと）', talk.length >= 14 && /今日の営業を終えた/.test(talk[0]) && !talk.some(t => /店じまい/.test(t)) && talk.some(t => /まちがえた設定も、\d+回あった/.test(t)));
+  check('エンディング：会話が流れる（' + talk.length + 'こと）', talk.length >= 14 && /今日の営業を終えた/.test(talk[0]) && !talk.some(t => /店じまい/.test(t)) && talk.some(t => /引っかかったトラップも、\d+個あった/.test(t)));
   check('エンディング：「セキュリティ対策に終わりはない」と伝える', talk.some(t => /セキュリティ対策に終わりはない/.test(t)));
   check('エンディング：シロが正体（古い銀の鈴に宿る守り神）を明かし、薄れて、消える', talk.some(t => /古い銀の鈴/.test(t)) && talk.some(t => /きみが、このお店の守り神だ/.test(t)) && !talk.some(t => /「穴」から生まれた/.test(t)) && shiro.some(c => /flick/.test(c)) && /gone/.test(shiro[shiro.length - 1]) && !/flick|gone/.test(shiro[0]) && /いつもどおりに店を開けた/.test(talk[talk.length - 1]));
   check('エンディング：もとは祟る「黒鈴」で、店長に磨かれ名前をもらって守るほうになった（黒い帽子から白い帽子へ）と明かし、鈴を磨く約束をする', talk.some(t => /黒鈴/.test(t)) && talk.some(t => /うちのお守りだ、シロ/.test(t)) && talk.some(t => /白い帽子/.test(t)) && talk.some(t => /鈴は、ときどき磨いて/.test(t)));

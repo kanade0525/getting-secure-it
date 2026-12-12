@@ -48,11 +48,13 @@ const DAYS = {
 };
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.GSI_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const errors = [], fails = [];
+  let ran = 0;   // 確かめた日の数（指定した日が1つもなければ、失敗にする）
   const PLAN = await getPlan(browser);
   for (const day of Object.keys(DAYS).map(Number).sort((a, b) => a - b)) {
     if (ONLY && !ONLY.includes(day)) continue;
+    ran++;
     const D = DAYS[day];
     for (const fixed of [false, true]) {
       const tag = day + '日目（' + (fixed ? '対策後' : '未対策') + '）';
@@ -105,6 +107,7 @@ const DAYS = {
     }
     log(day + '日目 OK');
   }
+  if (!ran) fails.push('確かめる日が1つもない（指定：' + (ONLY ? ONLY.join(',') : 'なし') + '）');
   log('page errors:', errors.length ? errors : 'none');
   log(fails.length ? 'FAIL ' + fails.length + '件' : 'ALL PASS');
   await browser.close();

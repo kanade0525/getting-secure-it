@@ -11,7 +11,7 @@ const SAFE = { ca: 'free', keyMade: true, token: 'ABCD-EFGH', issued: true, inst
 const save6 = { rev: 2, day: 6, phase: 'fix', tab: 'console', voices: [{ who: 'たなか', t: 'a', day: 2, unread: false }, { who: '監視', sys: true, t: 'b', day: 6, unread: false }], badge: {}, cart: 0, chatLog: [], last: null, domain: 'neko.shop', ds: null, whois: true, dnsOk: true, dns: [{ type: 'A', name: '@', value: '203.0.113.24' }], svc: 'hub', sub: 'server', cfg: SAFE };
 const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  ', what); if (!cond) fails.push(what); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+  const b = await chromium.launch({ executablePath: process.env.GSI_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const errs = [];
   const open = async (hash, st, w, h) => { const p = await b.newPage({ viewport: { width: w || 390, height: h || 844 }, reducedMotion: 'reduce', deviceScaleFactor: 2 }); p.on('pageerror', e => errs.push(String(e))); await p.goto(URL); await p.evaluate(x => { localStorage.clear(); if (x) localStorage.setItem('gsi-demo-v2', x); }, st ? JSON.stringify(st) : null); await p.goto(URL + (hash || '')); await p.reload(); return p; };
   const state = p => p.evaluate(() => JSON.parse(localStorage.getItem('gsi-demo-v2') || 'null'));
@@ -59,7 +59,7 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
     const cfg = n => Object.assign(G.cfgForDay(n), { dnsTo: G.dnsForDay(n).type === 'ALIAS' ? 'edge' : 'server' });
     for (let n = 1; n <= G.lastDay; n++) { const a = D[n].check(cfg(n)), b = D[n].check(cfg(n + 1)); if (a.ok || !b.ok || !a.why || !b.lines.length) out.push(n + ':' + a.ok + '/' + b.ok); }
     return out; });
-  ok('全24日：朝の設定では防げず、正解を入れると防げる' + (plan.length ? '（' + plan.join(' ') + '）' : ''), plan.length === 0);
+  ok('全' + (await p.evaluate(() => window.GSI_DEBUG.lastDay)) + '日：朝の設定では防げず、正解を入れると防げる' + (plan.length ? '（' + plan.join(' ') + '）' : ''), plan.length === 0);
   await p.close();
 
   // 3b) 一般のプレイヤー：全部クリアするまで、一覧に「エンディング」は出ない
@@ -87,7 +87,7 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
   await p.click('.menu button[data-t="cont"]'); await p.click('#sheet [data-act="ending"]'); await p.waitForTimeout(150);
   const talk = []; for (let i = 0; i < 40 && !(await p.locator('#roll').isVisible()); i++) { talk.push(await p.locator('#winText').innerText()); await p.click('#win', { position: { x: 24, y: 16 } }); await p.waitForTimeout(50); }
   const rollText = await p.locator('#roll').innerText();
-  ok('古い記録（全部クリア）：エンドロールのトラップは「記録なし」。シロも「まちがえなかった」とは言わない', /記録なし/.test(rollText) && !/おみごと/.test(rollText) && !talk.some(t => /たいしたものだよ|まちがえた設定も/.test(t)));
+  ok('古い記録（全部クリア）：エンドロールのトラップは「記録なし」。シロも「まちがえなかった」とは言わない', /記録なし/.test(rollText) && !/おみごと/.test(rollText) && !talk.some(t => /たいしたものだよ|引っかかったトラップも/.test(t)));
   await p.click('#roll [data-act="rollTitle"]'); await p.waitForTimeout(100);
   await p.click('.menu [data-t="days"]');
   ok('全部クリアしたあとは、一般でも「エンディング」を選べる', await p.locator('.dayrow[data-act="ending"]').count() === 1);
@@ -130,6 +130,18 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
   ok('日を選ぶ：説明に「クリアの印と会話ログは残る／すべて消すにはタイトルのはじめから」とある', /クリアの印と会話ログは残ります/.test(await p.locator('#sheet').innerText()) && /タイトルの「はじめから」/.test(await p.locator('#sheet').innerText()));
   await p.click('.dayrow[data-day="0"]'); await p.waitForTimeout(150); await clear(p); s = await state(p);
   ok('日を選ぶ → 0日目：0日目から遊び直せて、クリアの印・会話ログ・トラップは残り、ドメインや設定は最初に戻る', s.day === 0 && s.cleared === 25 && s.traps.length === 1 && s.chatLog.some(m => m.t === 'まえのきろく') && !s.domain && !s.dns.length && !s.cfg.https && !s.voices.length);
+  await p.goto(URL); await p.waitForTimeout(150);
+  ok('日を選ぶ → 0日目：タイトルに戻っても「つづきから」があり、「はじめから」は確認を求める（記録を黙って消さない）', (await p.locator('.menu button[data-t="cont"]').count()) === 1);
+  await p.click('.menu button[data-t="new"]'); ok('日を選ぶ → 0日目：「はじめから」の確認に、消えるものが書いてある', /クリアの印・会話ログ/.test(await p.locator('#title').innerText()));
+  await p.close();
+
+  // 3h) 読めない記録（JSONがこわれている）：黙って新規にせず、タイトルで知らせる。消すときは、別の場所に写してから
+  p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push(String(e)));
+  await p.goto(URL); await p.evaluate(() => localStorage.setItem('gsi-demo-v2', '{こわれた')); await p.goto(URL); await p.waitForTimeout(150);
+  ok('読めない記録：タイトルで「読み込めませんでした」と知らせる', /読み込めませんでした/.test(await p.locator('#title').innerText()));
+  ok('読めない記録：知らせただけでは、記録を上書きしない', (await p.evaluate(() => localStorage.getItem('gsi-demo-v2'))) === '{こわれた');
+  await p.click('.menu button[data-t="wipe"]'); await p.waitForTimeout(150);
+  ok('読めない記録：「記録を消して、はじめから」は、元の記録を写してから始め直す', (await p.evaluate(() => localStorage.getItem('gsi-demo-v2-broken'))) === '{こわれた');
   await p.close();
 
   // 4) タイトルの「全4章…」を5回押すと、デバッグの入・切
