@@ -25,7 +25,7 @@ jobs:
       - name: Required files
         # 公開に要るファイルがそろっているか（欠けていたら、デプロイの前に失敗させる）
         run: |
-          for f in index.html sprites.js days.js days-ch2.js days-ch3.js days-ch4.js title.png favicon.png apple-touch-icon.png opening.png; do
+          for f in index.html sprites.js days.js days-ch2.js days-ch3.js days-ch4.js title.png favicon.png apple-touch-icon.png opening.png icon-192.png icon-512.png og.png manifest.webmanifest 404.html; do
             test -s "$f" || { echo "missing: $f"; exit 1; }
           done
       - name: Syntax check
@@ -37,7 +37,8 @@ jobs:
           node --check days-ch4.js
           node -e "const h=require('fs').readFileSync('index.html','utf8');const m=h.match(/<script>\n([\s\S]*?)<\/script>/);require('fs').writeFileSync('/tmp/inline.js',m[1]);"
           node --check /tmp/inline.js
-          for f in test/*.cjs art/*.px.js; do node --check "$f"; done
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
+          for f in test/*.cjs art/*.cjs art/*.px.js; do node --check "$f"; done
   deploy:
     needs: check
     runs-on: ubuntu-latest
@@ -53,7 +54,7 @@ jobs:
         # 公開するファイルを1つずつ書く（cp は、ないファイルがあると失敗する）。検証用のサーバー（.claude/skills/verify-getting-secure-it）も、この行を一覧として読む
         run: |
           mkdir -p _site
-          cp index.html sprites.js days.js days-ch2.js days-ch3.js days-ch4.js title.png favicon.png apple-touch-icon.png opening.png _site/
+          cp index.html sprites.js days.js days-ch2.js days-ch3.js days-ch4.js title.png favicon.png apple-touch-icon.png opening.png icon-192.png icon-512.png og.png manifest.webmanifest 404.html _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

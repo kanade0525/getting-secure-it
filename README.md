@@ -51,7 +51,10 @@ WAF のレート制限のような値は、管理画面で選び直せます。�
 | `art/gsi-net.px.js` | 通信図の素材の元データ（機器・パケット・盾など） |
 | `art/gsi-title.px.js` | タイトルのジオラマ（アイソメ）・お店のアイコン・ファビコンの元データ |
 | `art/gsi-iso.px.js` | 前の版の通信図（アイソメ）の素材。いまのゲームでは使っていません |
-| `title.png` `favicon.png` `apple-touch-icon.png` | 上の元データから作った画像（下の手順で作り直す） |
+| `title.png` `favicon.png` `apple-touch-icon.png` `icon-192.png` `icon-512.png` | 上の元データから作った画像（下の手順で作り直す） |
+| `og.png` | SNS で共有されたときの絵（1200×630）。本物のタイトル画面から `art/mk-og.cjs` で撮る |
+| `manifest.webmanifest` | スマートフォンのホーム画面に置いたときの名前・アイコン・色 |
+| `404.html` | ないページを開いたときの案内（GitHub Pages がこの名前のファイルを使う） |
 | `opening.png` | オープニングのお店の中（元データは `art/gsi.px.js` の `opening`。`art/out/scenes/opening.png` を置く） |
 
 ## 絵を作り直す
@@ -63,7 +66,17 @@ node ~/.claude/skills/pxl-pixel-art/bin/pxl.js build art/gsi-title.px.js
 cp art/out/scenes/title.png title.png
 cp art/out/sprites/favicon.png favicon.png
 cp art/out/sprites/touch.png apple-touch-icon.png
+cp art/out/sprites/icon192.png icon-192.png
+cp art/out/sprites/icon512.png icon-512.png
 ```
+
+タイトル画面（絵・キャラ・文言）を変えたら、SNS 用の絵 `og.png` も撮り直します。Playwright の入った `node_modules` を `NODE_PATH` で渡します（検証用の置き場なら `~/.cache/gsi-verify/pw/node_modules`）。
+
+```sh
+NODE_PATH=~/.cache/gsi-verify/pw/node_modules node art/mk-og.cjs
+```
+
+ページの説明文・SNS 用の題名と説明（`index.html` の `<head>` の `description` と `og:`）は、章やステージの数を変えたら合わせます。公開する場所（`https://kanade0525.github.io/getting-secure-it/`）は、`canonical`・`og:url`・`og:image` と `404.html` のリンクに書いてあるので、場所を変えるときはここも変えます。
 
 お店のアイコン（`shop16`）を変えたら、`sprites.js` の `icons.shop` にも同じ行データを写します。
 
