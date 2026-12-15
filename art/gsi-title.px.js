@@ -1,6 +1,6 @@
 // Getting Secure It — タイトル画面のジオラマ（アイソメ）と、お店のアイコン。名鑑と同じ24色パレット
 //   node ~/.claude/skills/pxl-pixel-art/bin/pxl.js build art/gsi-title.px.js
-//   できた art/out/scenes/title.png を、リポジトリ直下の title.png に置く（art/mkicons.mjs がまとめてやる）
+//   できた art/out/ の絵を、リポジトリ直下に置く（置き場所とコピーのしかたは README の「絵を作り直す」）
 pal({ K: "#1a1426", W: "#f4f0e6", S: "#f2c09a", s: "#c98a68", H: "#3b2416", h: "#6b4226",
       R: "#c2373f", r: "#ff7a6b", B: "#2f4a9e", b: "#5c86d6", G: "#2f7d4a", g: "#6ccf7a",
       Y: "#e8b33a", y: "#ffe08a", P: "#5a3a8a", p: "#8f6ac9", N: "#3a3f55", n: "#7a8099",
@@ -218,3 +218,6 @@ sprite("shop16", { w: 16, h: 16 }, SHOP.join("\n"))   // → sprites.js の icon
 const blowUp = (c, px, ox, oy) => SHOP.forEach((row, y) => [...row].forEach((k, x) => { if (k !== ".") c.rect(ox + x * px, oy + y * px, px, px, k) }))
 sprite("favicon", { w: 32, h: 32 }, (c) => blowUp(c, 2, 0, 1))                                        // → favicon.png
 sprite("touch", { w: 180, h: 180 }, (c) => { c.rect(0, 0, 180, 180, "#14162b"); blowUp(c, 10, 10, 15) })   // → apple-touch-icon.png
+// ホーム画面に置いたときのアイコン（manifest.webmanifest）。絵は横 x=1〜15・縦 y=0〜14 なので、まん中に来るようずらす
+sprite("icon192", { w: 192, h: 192 }, (c) => { c.rect(0, 0, 192, 192, "#14162b"); blowUp(c, 11, 2, 13) })  // → icon-192.png
+sprite("icon512", { w: 512, h: 512 }, (c) => { c.rect(0, 0, 512, 512, "#14162b"); blowUp(c, 28, 18, 46) }) // → icon-512.png
