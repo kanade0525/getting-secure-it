@@ -756,12 +756,12 @@ const chapterOf=d=>(GD.chapters.find(c=>d>=c.from&&d<=c.to)||GD.chapters[0]).n;
 
 /* ---------- 状態 ---------- */
 const KEY='gsi-demo-v2';
-const SERVER_IP='203.0.113.24',EDGE_HOST='pixeldo-edge.eews-cdn.example';   // お店のサーバー／12日目に作る入口（CDN）のアドレス（IPアドレスではなく名前）
-// 良えWS・おなまえや.comの設定（12日目〜）。どれも管理画面で、あとから何度でも変えられる
+const SERVER_IP='203.0.113.24',EDGE_HOST='pixeldo-edge.eews-cdn.example';   // お店のサーバー／13日目に作る入口（CDN）のアドレス（IPアドレスではなく名前）
+// 良えWS・おなまえや.comの設定（13日目〜）。どれも管理画面で、あとから何度でも変えられる
 const freshInf=()=>({edge:false,cache:false,wafSignup:'allow',wafLogin:'0',wafRate:'0',wafDecode:false,bot:'off',crawler:'allow',size:'s',fwWeb:'any',fwSsh:'any',fwOut:'any',patched:false,autoPatch:false,csp:'none',keyRotated:false,regLock:false,reg2fa:false,dnsFreeze:false,alarmOut:false,dbNet:'public',nat:false,privRoute:'none',dbSg:'any'});
 const TAKEN=['shop','pixel','store','zakka','retro','example','google','amazon','rakuten','yahoo'];
 const TLDS={'.com':'¥1,480／年','.jp':'¥3,980／年','.shop':'¥980／年'};
-const fresh=()=>({day:0,phase:'intro',tab:'shop',voices:[],badge:{},cart:0,last:null,chatLog:[],shopQ:'',shopRes:null,seenLeak:false,orderPrice:null,orderQty:null,buyQty:1,orderRes:null,seenTamper:false,reviewQ:'',reviewRes:null,seenXss:false,storeRes:null,seenStore:false,csrfRes:null,seenCsrf:false,idorRes:null,idorId:null,seenIdor:false,couponRes:null,seenCoupon:false,sessionRes:null,seenSession:false,botRes:null,seenBot:false,bruteN:0,bruteRes:null,seenBrute:false,dosRes:null,seenDos:false,wafRes:null,wafEnc:false,seenWaf:false,vulnShown:false,seenVuln:false,skimRes:null,seenSkim:false,keyRes:null,seenKey:false,domRes:null,seenDom:false,exfilRes:null,seenExfil:false,scrapeRes:null,seenScrape:false,fwRes:null,seenFw:false,dbRes:null,seenDb:false,step:null,traps:[],trapsFrom:0,saidEdge:false,hubLog:[],rev:4,cleared:-1,domain:null,ds:null,whois:false,dnsOk:false,dnsVal:'',dnsMsg:'',
+const fresh=()=>({day:0,phase:'intro',tab:'shop',voices:[],badge:{},cart:0,last:null,chatLog:[],shopQ:'',shopRes:null,seenLeak:false,orderPrice:null,orderQty:null,buyQty:1,orderRes:null,seenTamper:false,reviewQ:'',reviewRes:null,seenXss:false,storeRes:null,seenStore:false,csrfRes:null,seenCsrf:false,idorRes:null,idorId:null,seenIdor:false,couponRes:null,seenCoupon:false,ssrfRes:null,seenSsrf:false,sessionRes:null,seenSession:false,botRes:null,seenBot:false,bruteN:0,bruteRes:null,seenBrute:false,dosRes:null,seenDos:false,wafRes:null,wafEnc:false,seenWaf:false,vulnShown:false,seenVuln:false,skimRes:null,seenSkim:false,keyRes:null,seenKey:false,domRes:null,seenDom:false,exfilRes:null,seenExfil:false,scrapeRes:null,seenScrape:false,fwRes:null,seenFw:false,dbRes:null,seenDb:false,step:null,traps:[],trapsFrom:0,saidEdge:false,hubLog:[],rev:5,cleared:-1,domain:null,ds:null,whois:false,dnsOk:false,dnsVal:'',dnsMsg:'',
   dns:[],svc:'registrar',sub:'server',relMsg:'',dcvMsg:'',instMsg:'',dnsAddMsg:'',
   cfg:{ca:null,keyMade:false,token:null,issued:false,installed:null,autoRenew:false,cert:false,https:false,redirect:false,tlsMin:'1.0',ciph:{aes:true,chacha:true,des3:true,rc4:true},hsts:false,hstsAge:'300',code:{},app:{},tasks:{},inf:freshInf()}});
 let S=fresh();
@@ -769,10 +769,10 @@ let S=fresh();
 // そのままにすると、別のタブで「はじめから」にしても、こちらの古い状態で上書きして、前の記録が戻ってしまう。このタブに戻ってきたら、読み込み直す
 let stale=false,loadFail=false;   // loadFail＝前回の記録を読み込めなかった（記録は残したまま、保存も止める。タイトルで選んでもらう）
 const normHostOld=v=>String(v||'').trim().toLowerCase().replace(/\.$/,'');   // 入口のアドレスを pixelcdn から eews-cdn に変えた（サービス名の変更）
-// rev：ステージの並びの版。rev のない保存データは、防壁編に2日（16・17日目）を足す前のものなので、運用編の日付を2日うしろへずらす。
-//   版4より前は、防壁編に18日目（VPC）を足す前のものなので、18日目から先の日付を1日うしろへずらす（クリアの記録・トラップ・お知らせも）
+// rev：ステージの並びの版。rev のない保存データは、防壁編に2日（17・18日目）を足す前のものなので、運用編の日付を2日うしろへずらす。
+//   版4より前は、防壁編にVPCの日を足す前のものなので、その日から先の日付を1日うしろへずらす。版5より前は、12日目（SSRF）を足す前のものなので、12日目から先を1日うしろへずらす（クリアの記録・トラップ・お知らせも）
 const shiftDays=(o,from,n)=>{const f=d=>typeof d==='number'&&d>=from?d+n:d;o.day=f(o.day);(o.voices||[]).forEach(v=>{v.day=f(v.day);});(o.traps||[]).forEach(t=>{t.day=f(t.day);});if(o.cleared!=null)o.cleared=f(o.cleared);if(o.trapsFrom)o.trapsFrom=f(o.trapsFrom);};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.cfg){S=Object.assign(fresh(),s);if(!s.rev){shiftDays(S,16,2);S.last=null;}if((s.rev||0)<4)shiftDays(S,18,1);S.rev=s.rev||2;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.cfg){S=Object.assign(fresh(),s);if(!s.rev){shiftDays(S,16,2);S.last=null;}if((s.rev||0)<4)shiftDays(S,18,1);if((s.rev||0)<5)shiftDays(S,12,1);S.rev=s.rev||2;
   // cleared：クリアした一番先の日（-1＝まだ0日目も終えていない）。記録のない保存データは、いまの日から決める
   if(s.cleared==null)S.cleared=S.phase==='end'?LAST_DAY:S.phase==='clear'?S.day:S.day>=1?S.day-1:S.phase==='day0'?0:-1;}}
 catch(e){try{if(localStorage.getItem(KEY)){loadFail=true;stale=true;}}catch(e2){}}   // 記録が壊れていて読めない：黙って新規にせず、タイトルで知らせる
@@ -1009,7 +1009,7 @@ function browserHTML(){
   if(kind==='idor'&&S.idorRes&&S.idorRes.open)return idorBrowserHTML();
   if(kind==='session'&&S.sessionRes&&S.sessionRes.open)return sessionBrowserHTML();
   const local=!(S.domain&&S.dnsOk)||S.phase==='setup'||S.phase==='intro';   // 公開前は、自分のパソコンの中（localhost）
-  // ドメインの向き先がない・ちがう宛先なら、お客さんもお店にたどり着けない（12日目の判定と同じ）
+  // ドメインの向き先がない・ちがう宛先なら、お客さんもお店にたどり着けない（13日目の判定と同じ）
   if(!local&&!onStaging()){const to=dnsTo();if(to==='none'||to==='other')return unreachableHTML(to);}
   if(kind==='cert'&&!S.cfg.autoRenew)return certExpiredHTML();
   // アドレス欄：HTTPSが有効なら https:// と鍵マーク（http:// で来た人の平文は、通信タブで見せる）
@@ -1017,7 +1017,7 @@ function browserHTML(){
   const P=[],N=[],add=r=>{if(r.page)P.push(r.page);if(r.notes)N.push(r.notes);};
   if(S.phase==='setup')N.push(note('まだ公開前','<p>お店はまだきみのパソコンの中にあるだけ。「管理」タブでドメインを取得して、リリースしよう。</p><div class="acts"><button class="btn primary" data-act="goConsole">管理タブを開く</button></div>'));
   const sr=searchResult();if(sr.notes)N.push(sr.notes);
-  const fn={order:orderDemo,review:reviewDemo,coupon:couponDemo,csrf:csrfIntro,idor:idorIntro,session:sessionIntro,signup:signupDemo,login:loginDemo,cert:certOkDemo,skimmer:skimmerDemo,apikey:apikeyDemo}[kind];
+  const fn={order:orderDemo,review:reviewDemo,coupon:couponDemo,ssrf:ssrfDemo,csrf:csrfIntro,idor:idorIntro,session:sessionIntro,signup:signupDemo,login:loginDemo,cert:certOkDemo,skimmer:skimmerDemo,apikey:apikeyDemo}[kind];
   if(fn)add(fn());
   const gap=gapNote(N.join(''));if(gap)N.push(gap);
   const page=`${onStaging()?'<div class="stgband">検証環境（本番を写したもの。会員や注文は作りもののデータです）</div>':''}<div class="store-head">${spr(IC.shop,2.5,'')}<span class="sh-name"><span class="nm">骨董ピクセル堂</span><span class="sh-tag">骨董と古道具のネットショップ</span></span><span class="cart">カート ${S.cart||0}</span></div>
@@ -1030,11 +1030,11 @@ function browserHTML(){
 }
 // ドメインの向き先がないとき（none）・入口でもサーバーでもない宛先のとき（other）に、お客さんのブラウザに出る画面
 // 再現の結果は「防げた」に見えても、その日の判定（check）は通らないときに、黄色のメモで知らせる
-//   例：ボタンの連打だけ防いだ／ソルトなしで保存した。15日目は、ふつうの書き方が止まっただけ（まだ書き方を変えていない）のときは出さない
+//   例：ボタンの連打だけ防いだ／ソルトなしで保存した。16日目は、ふつうの書き方が止まっただけ（まだ書き方を変えていない）のときは出さない
 function gapNote(html){
   const d=DAYS[S.day];
   if(S.phase!=='fix'||!d||!d.check||!/hj-meta ok/.test(html)||/hj-meta danger/.test(html))return '';
-  if(S.day===15&&S.wafRes&&!S.wafRes.enc&&!S.wafRes.pass)return '';
+  if(S.day===16&&S.wafRes&&!S.wafRes.enc&&!S.wafRes.pass)return '';
   const r=d.check(CFG());if(r.ok)return '';
   return note('ただし、まだ足りない',`<p>${esc(r.why)}</p>`,'warn');
 }
@@ -1148,7 +1148,7 @@ function storeDemoHTML(){
   const vals=o.members.map((m,i)=>val(m,i));
   const ew=Math.max(5,...o.members.map(m=>m.mail.length));
   const pw=Math.max(8,...vals.map(v=>v.length));
-  // PostgreSQL の psql の表示（18日目に分ける前の、同じデータベース）
+  // PostgreSQL の psql の表示（19日目に分ける前の、同じデータベース）
   let table=' '+pad('email',ew)+' | password\n'+'-'.repeat(ew+2)+'+'+'-'.repeat(pw+2)+'\n';
   o.members.forEach((m,i)=>{table+=' '+pad(m.mail,ew)+' | '+vals[i]+'\n';});
   table+=`(${o.members.length} rows)`;
@@ -1228,6 +1228,34 @@ function couponApply(){
   r.rej++;r.last='used';
   if(r.done){save();render();}else{settle();cpnPaint();}
 }
+/* 12日目：商品画像をURLから取り込む。サーバーが代わりに取りに行くので、宛先の指定次第で内部へ届く。
+   判定は check と同じ：許可リスト（allowlist）だけが内部・転送先を断る。文字列ブロックは名前経由、httpsのみは転送で抜ける */
+function ssrfFetch(url){
+  const f=S.cfg.code.ssrf,u=String(url||'').trim();
+  const internal=/169\.254|127\.0\.0\.1|localhost|10\.\d+\.\d+\.\d+|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|metadata/i.test(u);
+  const viaName=/internal|metadata\.example/i.test(u)&&!/169\.254/.test(u);
+  if(f==='allowlist')return internal||viaName?{denied:true}:{ok:true};
+  if(f==='blockstr'&&/169\.254/.test(u))return {denied:true,note:'文字列「169.254」を含むので弾かれた。でも、内部を指す名前なら通ってしまう'};
+  if(f==='httpsonly'&&!/^https:/i.test(u))return {denied:true,note:'httpsではないので弾かれた。でも、httpsの転送先が内部なら届いてしまう'};
+  if(internal||viaName)return {leak:true};
+  return {ok:true};
+}
+function ssrfDemo(){
+  const o=DAYS[S.day].demo,r=S.ssrfRes,fixed=S.cfg.code.ssrf==='allowlist';
+  let n='';
+  if(r&&r.leak)n=note('結果','<p><b>サーバーが内部へ取りに行って、メタデータが返ってきた</b></p><code class="hj-steal-c">AccessKeyId: AKIA…（一時的な認証情報）\nToken: FQoGZXIvYXdzE…</code><p style="margin:6px 0 0">外からは届かないはずの情報です。これがあれば、クラウドの操作までできてしまいます。</p>','danger');
+  else if(r&&r.denied)n=note('結果',`<p>取りに行く前に<b>断られました</b>。${esc(r.note||'許可した宛先ではありません。')}</p>`,'ok');
+  else if(r&&r.ok)n=note('結果','<p>画像を取り込めました。ふつうの宛先は、これまでどおり使えます。</p>','ok');
+  else if(fixed)n=note('対策済み','<p>取りに行く宛先は、許可したホストだけになりました。内部の住所を入れて、断られるか確かめましょう。</p>','ok');
+  n+=note('やってみよう：画像のURLを指定する',`<p>この機能は、入力されたURLへ<b>サーバーが代わりに</b>取りに行きます。内部の住所 <code>${esc(o.metaUrl)}</code> を入れてみましょう。</p>
+    <div class="acts"><button class="btn mini" data-act="ssrfSet" data-u="${esc(o.metaUrl)}">内部の住所を入れる</button><button class="btn mini" data-act="ssrfSet" data-u="https://internal.example/latest/meta-data/">内部を指す名前を入れる</button></div>`);
+  const page=`<div class="checkout" data-focus>
+    <div class="co-head">商品画像を取り込む</div>
+    <div class="cpn-row"><input type="text" id="ssrfUrl" value="${esc((r&&r.url)||o.imageUrl)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="画像のURL"><button class="btn primary" data-act="ssrfFetch">取り込む</button></div>
+    <p class="cpn-msg">${r&&r.leak?'取り込み結果：画像ではないデータが返ってきました':r&&r.denied?'取り込み結果：宛先が許可されていません':r&&r.ok?'取り込み結果：画像を取り込みました':'URLを入力すると、サーバーが代わりに取りに行きます'}</p>
+  </div>`;
+  return {page,notes:n};
+}
 function csrfIntro(){
   const o=DAYS[S.day].demo;
   return {notes:note('再現',`<p>ピクセル堂に<b>ログインしたままの</b>お客さんが、まったく別の「${esc(o.trap.name)}」というページを開くと何が起きるか。</p>
@@ -1273,7 +1301,7 @@ function idorBrowserHTML(){
       subHead('ご注文の確認','ようこそ、店長さん')+body),'あなたのパソコン')
     +notes(n))+`<div class="hj-back"><button class="btn" data-act="idorBack">サイトに戻る</button></div>`;
 }
-function resetDemoRes(){S.shopRes=null;S.reviewQ='';S.reviewRes=null;S.storeRes=null;S.csrfRes=null;S.idorRes=null;S.idorId=null;S.couponRes=null;S.sessionRes=null;S.orderRes=null;S.botRes=null;S.bruteN=0;S.bruteRes=null;S.dosRes=null;S.wafRes=null;S.wafEnc=false;S.vulnShown=false;S.skimRes=null;S.keyRes=null;S.domRes=null;S.exfilRes=null;S.scrapeRes=null;S.fwRes=null;S.dbRes=null;}
+function resetDemoRes(){S.shopRes=null;S.reviewQ='';S.reviewRes=null;S.storeRes=null;S.csrfRes=null;S.idorRes=null;S.idorId=null;S.couponRes=null;S.ssrfRes=null;S.sessionRes=null;S.orderRes=null;S.botRes=null;S.bruteN=0;S.bruteRes=null;S.dosRes=null;S.wafRes=null;S.wafEnc=false;S.vulnShown=false;S.skimRes=null;S.keyRes=null;S.domRes=null;S.exfilRes=null;S.scrapeRes=null;S.fwRes=null;S.dbRes=null;}
 /* --- 第3章 防壁編（サイトタブに出るもの）。ページの中＝お店のフォーム／外＝再現ボタンと結果 ---
    対策は良えWSの設定（c.inf）。入口（CDN）の設定は、ドメインが入口を向いているときだけ効く（edgeOn） */
 function signupDemo(){
@@ -1315,7 +1343,7 @@ function dosDemoHTML(){
     <div class="meter"><div class="meter-bar" style="width:${Math.min(100,load)}%;background:${col}"></div></div>
     <div class="small muted" style="margin:6px 0 0">負荷 ${load}%${r&&r.down?' — ダウン':''}</div></div></div>`;
 }
-// 15日目：WAF の記録。そのままの攻撃は止まるが、JSONの書き方（\u0027）に変えると通る（「検査の前にデコード」がオフのとき）
+// 16日目：WAF の記録。そのままの攻撃は止まるが、JSONの書き方（\u0027）に変えると通る（「検査の前にデコード」がオフのとき）
 function wafDemoHTML(){
   if(demoOff())return '';
   const fixed=S.cfg.code.defense==='layered',enc=!!S.wafEnc,r=S.wafRes;
@@ -1330,7 +1358,7 @@ function wafDemoHTML(){
   return `<div class="sec" data-focus><h3>WAF の記録</h3>
     ${r&&!r.noedge?`<div class="wafrow ${r.pass?'pass':'block'}"><b>${r.pass?'通過':'ブロック'}</b><code>POST /contact　{"order_no":"${esc(r.enc?ENC:PLAIN)}"}</code></div>`:'<p class="small muted" style="padding:8px 12px;margin:0">記録はまだありません</p>'}</div>`;
 }
-// 16日目：入口（CDN／WAF）の記録。同じ相手が、商品ページを番号順に全部取っていく（スクレイピング）
+// 17日目：入口（CDN／WAF）の記録。同じ相手が、商品ページを番号順に全部取っていく（スクレイピング）
 function scrapeDemoHTML(){
   if(demoOff())return '';
   const fixed=edgeOn()&&S.cfg.inf.bot==='challenge',r=S.scrapeRes;
@@ -1344,7 +1372,7 @@ function scrapeDemoHTML(){
   else rows=fixed?gap('記録はまだありません'):row(1,1)+row(2,1)+row(3,1)+gap('…ほか 237 件');
   return `<div class="sec" data-focus><h3>入口の記録</h3>${rows}</div>`;
 }
-// 17日目：サーバーの管理用ログイン（SSH）の記録。サーバーのIPアドレスへ直接来る相手は、入口を通らない
+// 18日目：サーバーの管理用ログイン（SSH）の記録。サーバーのIPアドレスへ直接来る相手は、入口を通らない
 function fwLogHTML(){
   if(demoOff())return '';
   const ssh=S.cfg.inf.fwSsh||'any',fixed=ssh==='admin',r=S.fwRes;
@@ -1362,7 +1390,7 @@ function fwLogHTML(){
   return `<div class="sec" data-focus><h3>管理用ログイン（SSH）の記録</h3>
     <div class="term" style="margin-bottom:10px"><div class="term-h">shop-server-01 — ターミナル（SSH）</div><pre class="term-b">${log}</pre></div></div>`;
 }
-// 18日目：データベース（shop-db-01）の接続の記録。DBがインターネットから届く場所にあると、世界中から試される
+// 19日目：データベース（shop-db-01）の接続の記録。DBがインターネットから届く場所にあると、世界中から試される
 const DB_PUB_IP='203.0.113.57';
 const dbOpen=i=>i.dbNet!=='private'&&(i.dbSg||'any')==='any';   // インターネットから、DBの5432番につながるか
 function dbLogHTML(){
@@ -1381,7 +1409,7 @@ function dbLogHTML(){
     <div class="term" style="margin-bottom:10px"><div class="term-h">shop-db-01 — ターミナル（${i.dbNet==='private'?'踏み台を通した管理用の接続':'SSH'}）</div><pre class="term-b">${log}</pre></div></div>`;
 }
 /* --- 第4章 運用編（サイトタブに出るもの） --- */
-// 19日目：入口の証明書が期限切れ。お店はHSTSを出しているので、ブラウザは警告のページを出し、先へ進ませない
+// 20日目：入口の証明書が期限切れ。お店はHSTSを出しているので、ブラウザは警告のページを出し、先へ進ませない
 function certExpiredHTML(){
   const page=`<div class="interstitial">${spr(IC.warn,6,'警告')}
       <h3>この接続ではプライバシーが保護されません</h3>
@@ -1428,9 +1456,9 @@ function apikeyDemo(){
 }
 /* --- 第4章 運用編（管理タブに出るもの） --- */
 const vrows=(list,cls)=>`<div class="vulnlist">${list.map(it=>`<div class="vrow ${cls}"><b>${esc(it.name)}</b><span>${esc(it.note)}</span></div>`).join('')}</div>`;
-// 20日目〜：良えWS「サーバー」のソフトウェア更新。調べる → 適用して再起動。自動適用のスイッチもここ
+// 21日目〜：良えWS「サーバー」のソフトウェア更新。調べる → 適用して再起動。自動適用のスイッチもここ
 function patchHTML(){
-  const i=S.cfg.inf,o=DAYS[20].demo,today=S.day===20&&!demoOff(),shown=S.vulnShown||i.patched||S.day>20;
+  const i=S.cfg.inf,o=DAYS[21].demo,today=S.day===21&&!demoOff(),shown=S.vulnShown||i.patched||S.day>21;
   let h=`<div class="sec"${today?' data-focus':''}><h3>ソフトウェアの更新</h3>`;
   if(!i.patched){
     h+=`<div class="row"><div class="desc">未適用のセキュリティ更新<span class="note">${shown?'12件':'まだ調べていません'}</span></div><button class="btn${shown?'':' primary'}" data-act="vulnScan">${shown?'もう一度調べる':'更新を調べる'}</button></div>`;
@@ -1442,7 +1470,7 @@ function patchHTML(){
   }
   return h+`<div class="row"><div class="desc">セキュリティ更新を自動で適用<span class="note">新しい更新が出たら、深夜に適用して再起動します</span></div>${infSw('autoPatch')}</div></div>`;
 }
-// 21日目：Cithubのセキュリティ警告（使っているライブラリの、公開済みの穴）
+// 22日目：Cithubのセキュリティ警告（使っているライブラリの、公開済みの穴）
 function depsHTML(){
   const o=DAYS[S.day].demo;if(demoOff())return '';
   const fixed=S.cfg.code.deps==='update';
@@ -1450,7 +1478,7 @@ function depsHTML(){
     :note('結果','<p><b>既知の脆弱性あり</b></p><p>使っている部品の版を調べれば、誰でも狙える状態</p>','danger'));
   return `<div class="sec"${fixed?'':' data-focus'}><h3>セキュリティ警告</h3><p class="small muted" style="padding:10px 12px 0;margin:0">${fixed?'未対応の警告はありません':'依存ライブラリ（requirements.txt）に、公開済みの脆弱性があります'}</p><div class="pg-b">${vrows(fixed?o.after:o.items,fixed?'ok':'bad')}</div></div>`;
 }
-// 24日目：おなまえや.comに届いた、なりすましの移管申請
+// 25日目：おなまえや.comに届いた、なりすましの移管申請
 function domainDemoHTML(){
   if(demoOff())return '';
   const i=S.cfg.inf,r=S.domRes;
@@ -1460,7 +1488,7 @@ function domainDemoHTML(){
   return `<div class="sec" data-focus><h3>他社への移管の申請</h3>
     <div class="dbdump" style="padding:8px 12px"><div>受付　：本日 03:12</div><div>移管先：ほかのドメイン会社</div><div>登録者：${S.whois?'（登録者情報：公開代行）':'小林 健太'}</div><div>内容　：${esc(DOM())} を他社へ移管（認証コード：一致）</div><div class="${i.regLock?'':'warnT'}">状態　：${i.regLock?'移管ロック中のため、受け付けません':'確認の返信待ち（期限までに断らなければ、自動で承認）'}</div></div></div>`;
 }
-// 25日目：良えWS「監視」の、夜間の通信ログ
+// 26日目：良えWS「監視」の、夜間の通信ログ
 function exfilDemoHTML(){
   if(demoOff())return '';
   const r=S.exfilRes;
@@ -1501,6 +1529,12 @@ const SNIP={
     ['if coupon.unused:          # 確認','n = coupon.use_once()      # 確認と記録を1回で'],
     ['    apply(coupon)          # この隙間で割り込み','if n == 1:'],
     ['coupon.mark_used()         # 記録（別）','    apply(coupon)']]},
+  ssrf:{file:'image_import.py',lines:[
+    ['img = fetch(url)              # 宛先は入力のまま','host = urlparse(url).hostname'],
+    ['# 内部の住所も、そのまま取りに行く','if host not in ALLOWED_HOSTS: deny()'],
+    ['save_image(img)','ips = resolve(host)  # 解決したIPも確認'],
+    ['','if any(is_private(ip) for ip in ips): deny()'],
+    ['','img = fetch(url, follow_redirects=False)']]},
   session:{file:'config/session.py',lines:[
     ['SESSION_STORE       = "cookie"  # Cookieに入れる','SESSION_STORE       = "cookie"  # Cookieに入れる'],
     ['SESSION_IN_URL      = True      # URLにも付ける','SESSION_IN_URL      = False     # URLには付けない'],
@@ -1567,6 +1601,12 @@ const SNIP_ALT={
     ['# 持ち主チェックなし','order = Order.get(body["id"])   # 持ち主チェックなし']]},
   'coupon:button':{file:'static/checkout.js',lines:[
     ['btn.onclick = () => send(order)','btn.onclick = () => { btn.disabled = true; send(order) }']]},
+  'ssrf:blockstr':{file:'image_import.py',lines:[
+    ['img = fetch(url)              # 宛先は入力のまま','if "169.254" in url: deny()   # 文字列で弾く'],
+    ['save_image(img)','img = fetch(url)  # 名前が内部を指せば通る']]},
+  'ssrf:httpsonly':{file:'image_import.py',lines:[
+    ['img = fetch(url)              # 宛先は入力のまま','if not url.startswith("https://"): deny()'],
+    ['save_image(img)','img = fetch(url)  # 転送先が内部でも、そのまま']]},
   'coupon:confirm':{file:'checkout.py',lines:[
     ['if coupon.unused:          # 確認','if coupon.unused and Coupon.get(coupon.id).unused:   # 2回確認'],
     ['    apply(coupon)          # この隙間で割り込み','    apply(coupon)          # この隙間で割り込み'],
@@ -1812,7 +1852,7 @@ function netSVG(v){
   }
   h+=`<g id="nPkt"></g>`;
   h+=tile('client',X.client,Y,CAST.tanaka.rows)+tile('router',X.router,Y,IC.router)+tile('net',X.net,Y,IC.cloud)+(v.edge?tile('edge',X.edge,Y,IC.edge):'')+tile('server',X.server,Y,IC.server);
-  h+=lab(X.client,'お客さん')+lab(X.router,'ルーター')+lab(X.net,netName)+(v.edge?lab(X.edge,'入口'):'')+(S.day>=18&&!v.idle?`<text x="${X.server}" y="27" text-anchor="middle" class="nl sm">ショップ・DB</text>`:lab(X.server,'ショップ'));
+  h+=lab(X.client,'お客さん')+lab(X.router,'ルーター')+lab(X.net,netName)+(v.edge?lab(X.edge,'入口'):'')+(S.day>=19&&!v.idle?`<text x="${X.server}" y="27" text-anchor="middle" class="nl sm">ショップ・DB</text>`:lab(X.server,'ショップ'));
   h+=`<g id="nProto" class="${v.broken?'broken':''}${off(!v.https||v.tube)}">${netPlace(v.https?IC.lock:IC.lock_open,px,Y-18,2)}<text x="${px}" y="${Y+22}" text-anchor="middle" class="np ${v.https?'ok':'bad'}${v.edge?' sm':''}">${v.https?'HTTPS':'HTTP'}</text></g>`;
   if(!v.idle){
     const left=v.kind==='server',wl=left||v.kind==='wifi';
@@ -2018,7 +2058,7 @@ function registrarHTML(){
   if(live&&i.edge&&to!=='edge'&&!frozen)cNotes.push(note('解説：ドメインの向き先を、入口に変える',`<p>DNS設定の <b>A レコード（名前 @）</b> が、お店の住所です。いまはサーバーのIPアドレス（${SERVER_IP}）を指していて、お客さんはサーバーに直接来ています。</p><p>タイプ <b>ALIAS</b>・名前 <b>@</b>・値が入口のアドレス（${EDGE_HOST}）のレコードを追加して、古い A レコードを削除しましょう。</p><p class="muted">ドメインそのもの（@）は、CNAME では別の名前へ向けられない決まりです。その代わりに使うのが ALIAS です。</p>`));
   if(clip&&!frozen)cNotes.push(note('コピーした値',`<div class="dbdump"><div>${esc(clip)}</div></div><div class="acts"><button class="btn" data-act="paste">「値」に貼り付ける</button></div>`));
   if(DAYS[S.day]&&DAYS[S.day].demo&&DAYS[S.day].demo.kind==='domain')h+=domainDemoHTML();
-  if(live&&S.day>=24)h+=`<div class="sec"><h3>ドメインの保護</h3>
+  if(live&&S.day>=25)h+=`<div class="sec"><h3>ドメインの保護</h3>
     <div class="row"><div class="desc">移管ロック<span class="note">ほかのドメイン会社へ移す申請を、受け付けません（認証コードがあっても止まります）</span></div>${infSw('regLock')}</div>
     <div class="row"><div class="desc">アカウントの2段階認証<span class="note">ログインのとき、パスワードに加えて、手元の端末に届く確認コードが要ります</span></div>${infSw('reg2fa')}</div>
     <div class="row"><div class="desc">DNSの変更を凍結<span class="note">レコードの追加・変更・削除と、移管の申請を、すべて受け付けません</span></div>${infSw('dnsFreeze')}</div></div>`;
@@ -2042,8 +2082,8 @@ function caHTML(){
 }
 
 /* --- 良えWS：サーバーや、その周りの設備を借りるサービス。使い始めたサービスが、小メニューに並ぶ ---
-   サーバー／証明書／通信設定（1日目〜）／入口（CDN）・WAF（12日目〜）／ファイアウォール（17日目〜）／VPC（18日目〜）／シークレット（23日目〜）／監視（25日目〜） */
-// 長期サポート版のOSは、バージョンの数字はそのままで、修正だけが配られる。20日目の「更新を適用」で変わるのは、更新を当てたかどうか
+   サーバー／証明書／通信設定（1日目〜）／入口（CDN）・WAF（13日目〜）／ファイアウォール（18日目〜）／VPC（19日目〜）／シークレット（24日目〜）／監視（26日目〜） */
+// 長期サポート版のOSは、バージョンの数字はそのままで、修正だけが配られる。21日目の「更新を適用」で変わるのは、更新を当てたかどうか
 function osInfo(){
   const upd=!!S.cfg.inf.patched;
   return {name:'Ubuntu 22.04 LTS',pkg:'OpenSSL 3.0.2 ／ OpenSSH 8.9 ／ nginx 1.18'+(upd?'（更新をすべて適用）':''),upd};
@@ -2051,11 +2091,11 @@ function osInfo(){
 function cloudSubs(){
   const live=isLive(),d=S.day,subs=[['server','サーバー']];
   if(live&&d>=1)subs.push(['cert','証明書'],['net','通信設定']);
-  if(live&&d>=12)subs.push(['edge','入口（CDN）'],['waf','WAF']);
-  if(live&&d>=17)subs.push(['fw','ファイアウォール']);
-  if(live&&d>=18)subs.push(['vpc','VPC']);
-  if(live&&d>=23)subs.push(['secret','シークレット']);
-  if(live&&d>=25)subs.push(['mon','監視']);
+  if(live&&d>=13)subs.push(['edge','入口（CDN）'],['waf','WAF']);
+  if(live&&d>=18)subs.push(['fw','ファイアウォール']);
+  if(live&&d>=19)subs.push(['vpc','VPC']);
+  if(live&&d>=24)subs.push(['secret','シークレット']);
+  if(live&&d>=26)subs.push(['mon','監視']);
   return subs;
 }
 function cloudServerHTML(){
@@ -2063,8 +2103,8 @@ function cloudServerHTML(){
   let h=`<div class="sec"><h3>サーバー</h3><div class="row"><div class="desc">shop-server-01<span class="note">IPアドレス ${SERVER_IP}</span></div><span class="small ${live?'msg-ok':'muted'}">${live?'公開中':'準備中'}</span></div>
     <div class="row"><div class="desc">OS<span class="note">${os.name}</span></div><span class="small ${os.upd?'msg-ok':'muted'}">${os.upd?'更新済み':'稼働中'}</span></div>
     <div class="row"><div class="desc">主なソフトウェア<span class="note">${os.pkg}</span></div></div>`;
-  if(live&&d>=18)h+=`<div class="row"><div class="desc">shop-db-01<span class="note">データベース（PostgreSQL 14）　IPアドレス ${S.cfg.inf.dbNet==='private'?'10.0.2.42（VPCの中だけ）':DB_PUB_IP}</span></div><span class="small msg-ok">稼働中</span></div>`;
-  if(live&&d>=14)h+=`<div class="row"><label class="desc" for="inf-size">サーバーの大きさ<span class="note">大きいほど、同時にさばける量が増えます</span></label>${infSel('size',[['s','小（1コア・1GB）'],['l','大（8コア・32GB）']])}</div>`;
+  if(live&&d>=19)h+=`<div class="row"><div class="desc">shop-db-01<span class="note">データベース（PostgreSQL 14）　IPアドレス ${S.cfg.inf.dbNet==='private'?'10.0.2.42（VPCの中だけ）':DB_PUB_IP}</span></div><span class="small msg-ok">稼働中</span></div>`;
+  if(live&&d>=15)h+=`<div class="row"><label class="desc" for="inf-size">サーバーの大きさ<span class="note">大きいほど、同時にさばける量が増えます</span></label>${infSel('size',[['s','小（1コア・1GB）'],['l','大（8コア・32GB）']])}</div>`;
   if(!live)h+=`<div class="row"><div class="desc">サイトを公開する<span class="note">独自ドメイン：${S.domain?esc(S.domain)+'（A レコードが、このサーバーのIPアドレスを指していること）':'未設定'}</span></div><button class="btn primary" data-act="publish" ${S.domain&&!relBusy?'':'disabled'}>リリースする</button></div>
     ${S.relMsg?`<p class="res small ${relBusy?'muted':'msg-err'}">${S.relMsg}</p>`:''}`;
   h+='</div>';
@@ -2072,7 +2112,7 @@ function cloudServerHTML(){
   else if(k==='dos')h+=dosDemoHTML();
   else if(k==='fw')h+=fwLogHTML();
   else if(k==='db')h+=dbLogHTML();
-  if(live&&d>=20)h+=patchHTML();
+  if(live&&d>=21)h+=patchHTML();
   if(live&&S.day<1)cNotes.push(note('解説','<p>今のところ、ここで設定することはありません。</p>'));
   return h;
 }
@@ -2085,9 +2125,9 @@ function cloudEdgeHTML(){
   h+=`<div class="row"><div class="desc">pixeldo-edge<span class="note">取り次ぎ先：shop-server-01（${SERVER_IP}）</span></div><span class="small msg-ok">稼働中</span></div>
     <div class="row"><div class="desc">入口のアドレス<span class="note">${EDGE_HOST}</span></div><button class="btn" data-act="copyEdge">${clip===EDGE_HOST?'コピーしました':'コピー'}</button></div>
     <div class="row"><div class="desc">代替ドメイン名<span class="note">${esc(S.domain)}（このドメインで来た通信を受け付けます）</span></div></div>
-    <div class="row"><div class="desc">お客さんとの通信（HTTPS）の証明書<span class="note">${S.day>=19&&S.cfg.autoRenew?'shop-server-01 の自動更新のたびに、新しい証明書を読み込み直します':'作成のとき、shop-server-01 と同じ証明書（'+esc(S.domain)+'）を読み込みました（読み込んだ証明書は、自動では更新されません）'}</span></div><span class="small msg-ok">有効</span></div>
+    <div class="row"><div class="desc">お客さんとの通信（HTTPS）の証明書<span class="note">${S.day>=20&&S.cfg.autoRenew?'shop-server-01 の自動更新のたびに、新しい証明書を読み込み直します':'作成のとき、shop-server-01 と同じ証明書（'+esc(S.domain)+'）を読み込みました（読み込んだ証明書は、自動では更新されません）'}</span></div><span class="small msg-ok">有効</span></div>
     <div class="row"><div class="desc">取り次ぎ先への接続<span class="note">HTTPS（shop-server-01 の証明書を確かめる）</span></div></div>`;
-  if(S.day>=14)h+=`<div class="row"><div class="desc">キャッシュ<span class="note">商品ページや画像など、誰が見ても同じ内容は、入口が覚えておいて代わりに返します</span></div>${infSw('cache')}</div>`;
+  if(S.day>=15)h+=`<div class="row"><div class="desc">キャッシュ<span class="note">商品ページや画像など、誰が見ても同じ内容は、入口が覚えておいて代わりに返します</span></div>${infSw('cache')}</div>`;
   if(to!=='edge')cNotes.push(note('解説：入口は、作っただけでは通らない',`<p>${to==='both'?'いまは、ドメインが入口とサーバーの両方を向いています。サーバーに直接来るお客さんが残ります。':'お客さんはいまも、サーバー（'+SERVER_IP+'）に直接来ています。'}ドメインの向き先（DNS）を入口のアドレスに変えると、通信が入口を通るようになります。</p><p>入口は世界中に置かれていて、IPアドレスは場所や時間で変わります。だから、IPアドレスではなく<b>名前</b>で向けます。DNSは、ドメインを取った『おなまえや.com』で設定します。アドレスをコピーしてから、『おなまえや.com』を開きましょう。</p>`));
   return h+'</div>';
 }
@@ -2096,14 +2136,14 @@ function cloudWafHTML(){
   const i=S.cfg.inf,d=S.day,dd=DAYS[d],k=dd&&dd.demo?dd.demo.kind:'';
   if(!i.edge)return `<div class="sec"><h3>WAF</h3>${intro('入口（CDN）に取り付けて、届いた通信を検査します。先に、入口を作ってください。')}<div class="row"><span></span><button class="btn" data-act="sub" data-sub="edge">入口（CDN）を開く</button></div></div>`;
   let h=k==='waf'?wafDemoHTML():k==='scrape'?scrapeDemoHTML():'';
-  if(d>=16)h+=`<div class="sec"><h3>ボット対策</h3>
+  if(d>=17)h+=`<div class="sec"><h3>ボット対策</h3>
     <div class="row"><label class="desc" for="inf-bot">ボットの見分け方<span class="note">人が使うブラウザか、自動のプログラムか</span></label>${infSel('bot',[['off','見分けない'],['ua','名乗り（User-Agent）で判定'],['challenge','ブラウザか確かめる（チャレンジ）']])}</div>
     <div class="row"><label class="desc" for="inf-crawler">確認済みの検索エンジン<span class="note">検索サービスが、お店のページを集めに来るボット</span></label>${infSel('crawler',[['allow','通す'],['block','止める']])}</div></div>`;
   h+=`<div class="sec"><h3>WAF のルール</h3>${intro('取り付け先：pixeldo-edge。入口に届いた通信を、ここのルールで検査します。')}
     <div class="row"><label class="desc" for="inf-wafSignup">会員登録（/signup）への送信<span class="note">登録フォームに届いた送信の扱い</span></label>${infSel('wafSignup',[['allow','そのまま通す'],['count','数えるだけ'],['captcha','人間か確かめる（CAPTCHA）'],['block','すべてブロック']])}</div>`;
-  if(d>=13)h+=`<div class="row"><label class="desc" for="inf-wafLogin">ログイン（/login）の回数<span class="note">同じ接続元（IPアドレス）から、5分あたり。超えた分はブロック</span></label>${infSel('wafLogin',[['0','制限なし'],['10000','10,000回まで'],['100','100回まで'],['10','10回まで']])}</div>`;
-  if(d>=14)h+=`<div class="row"><label class="desc" for="inf-wafRate">サイト全体の回数<span class="note">同じ接続元（IPアドレス）から、5分あたり。超えた分はブロック</span></label>${infSel('wafRate',[['0','制限なし'],['200000','200,000回まで'],['2000','2,000回まで'],['100','100回まで']])}</div>`;
-  if(d>=15)h+=`<div class="row"><div class="desc">よくある攻撃の型<span class="note">SQLインジェクションなど、既知の型に合う入力をブロック</span></div><span class="small msg-ok">有効</span></div>
+  if(d>=14)h+=`<div class="row"><label class="desc" for="inf-wafLogin">ログイン（/login）の回数<span class="note">同じ接続元（IPアドレス）から、5分あたり。超えた分はブロック</span></label>${infSel('wafLogin',[['0','制限なし'],['10000','10,000回まで'],['100','100回まで'],['10','10回まで']])}</div>`;
+  if(d>=15)h+=`<div class="row"><label class="desc" for="inf-wafRate">サイト全体の回数<span class="note">同じ接続元（IPアドレス）から、5分あたり。超えた分はブロック</span></label>${infSel('wafRate',[['0','制限なし'],['200000','200,000回まで'],['2000','2,000回まで'],['100','100回まで']])}</div>`;
+  if(d>=16)h+=`<div class="row"><div class="desc">よくある攻撃の型<span class="note">SQLインジェクションなど、既知の型に合う入力をブロック</span></div><span class="small msg-ok">有効</span></div>
     <div class="row"><div class="desc">検査の前に、入力をデコードする<span class="note">%27 や \\u0027 のように書き換えた文字を、元に戻してから検査します</span></div>${infSw('wafDecode')}</div>`;
   h+='</div>';
   if(dnsTo()!=='edge')cNotes.push(note('解説：ルールは、まだ効いていない','<p>ドメインが入口を向いていないので、通信が入口を通っていません。「入口（CDN）」で向き先を確かめましょう。</p>'));
@@ -2111,16 +2151,16 @@ function cloudWafHTML(){
 }
 // ファイアウォール：サーバーが、どこからの接続を受け付け、どこへ接続してよいか
 function cloudFwHTML(){
-  let h=`<div class="sec"><h3>${S.day>=18?'shop-server-01 のインバウンド':'インバウンド（入ってくる通信）'}</h3>${intro('shop-server-01 が、どこからの接続を受け付けるかを決めます。'+(S.day>=18?'セキュリティグループ：sg-web':''))}
+  let h=`<div class="sec"><h3>${S.day>=19?'shop-server-01 のインバウンド':'インバウンド（入ってくる通信）'}</h3>${intro('shop-server-01 が、どこからの接続を受け付けるかを決めます。'+(S.day>=19?'セキュリティグループ：sg-web':''))}
     <div class="row"><label class="desc" for="inf-fwWeb">Web（80・443番）<span class="note">お店のサイト</span></label>${infSel('fwWeb',[['any','すべての相手'],['edge','入口（CDN）からだけ'],['admin','管理者のIPアドレスだけ']])}</div>
     <div class="row"><label class="desc" for="inf-fwSsh">SSH（22番）<span class="note">サーバーの管理用ログイン</span></label>${infSel('fwSsh',[['any','すべての相手'],['port','すべての相手（番号を2222に変える）'],['admin','管理者のIPアドレスだけ']])}</div></div>`;
-  if(S.day>=18)h+=`<div class="sec"${S.day===18&&S.phase!=='clear'?' data-focus':''}><h3>shop-db-01 のインバウンド</h3>${intro('データベース（shop-db-01）が、どこからの接続を受け付けるかを決めます。セキュリティグループ：sg-db（shop-server-01 は sg-web）')}
+  if(S.day>=19)h+=`<div class="sec"${S.day===19&&S.phase!=='clear'?' data-focus':''}><h3>shop-db-01 のインバウンド</h3>${intro('データベース（shop-db-01）が、どこからの接続を受け付けるかを決めます。セキュリティグループ：sg-db（shop-server-01 は sg-web）')}
     <div class="row"><label class="desc" for="inf-dbSg">PostgreSQL（5432番）<span class="note">お店のデータベース</span></label>${infSel('dbSg',[['any','すべての相手（0.0.0.0/0）'],['vpc','VPCの中すべて（10.0.0.0/16）'],['web','sg-web からだけ']])}</div></div>`;
-  if(S.day>=25)h+=`<div class="sec"><h3>アウトバウンド（出ていく通信）</h3>${intro('shop-server-01（sg-web）と shop-db-01（sg-db）から、外のどこへ接続してよいかを決めます。許可リストは、サーバーごとに要る宛先だけです。宛先は、名前から引いたIPアドレスで登録します（相手のIPアドレスが変わったら、登録し直します）。')}
+  if(S.day>=26)h+=`<div class="sec"><h3>アウトバウンド（出ていく通信）</h3>${intro('shop-server-01（sg-web）と shop-db-01（sg-db）から、外のどこへ接続してよいかを決めます。許可リストは、サーバーごとに要る宛先だけです。宛先は、名前から引いたIPアドレスで登録します（相手のIPアドレスが変わったら、登録し直します）。')}
     <div class="row"><label class="desc" for="inf-fwOut">宛先<span class="note">許可リスト　sg-web：決済サービス（api.payments.example）・メール（smtp.mail.example）・OSの更新（archive.ubuntu.com・security.ubuntu.com）・証明書の自動更新（認証局のACME）／sg-db：OSの更新・バックアップの保管先</span></label>${infSel('fwOut',[['any','すべて許可'],['allow','許可リストの宛先だけ'],['none','すべて拒否']])}</div></div>`;
   return h;
 }
-// VPC：お店のネットワーク。サブネット（区画）ごとに、置いたサーバーと、外への道（ルート表）が決まる。18日目〜
+// VPC：お店のネットワーク。サブネット（区画）ごとに、置いたサーバーと、外への道（ルート表）が決まる。19日目〜
 //   リソースマップ：インターネット・入口（CDN）・インターネットゲートウェイ・サブネットと、そこに置いたものを線で結ぶ。設定を変えると、その場で描き直す
 function vpcMapSVG(){
   const i=S.cfg.inf,pub=i.dbNet!=='private',rt=i.privRoute||'none';
@@ -2169,7 +2209,7 @@ function cloudSecretHTML(){
     <div class="row"><div class="desc">最後に入れ替えた日<span class="note">${i.keyRotated?'今日（バージョン 1 から 2 へ）':'入れ替えたことはありません（作成から95日）'}</span></div></div>`;
   if(i.keyRotated)h+=`<div class="row"><div class="desc">入れ替えの手順<span class="note">1. 決済サービスで新しいキーを発行（済）　2. ここに保管（済）　3. 決済サービスで古いキーを失効（済）</span></div></div>`;
   if(!i.keyRotated)h+=`<div class="row"><div class="desc">値を入れ替える<span class="note">新しい値を保管します。古いキーを使えなくするのは、キーを発行した決済サービスの側です</span></div><button class="btn primary" data-act="keyRotate">新しいキーに入れ替える</button></div>`;
-  if(S.day===23&&!demoOff())cNotes.push(i.keyRotated?note('解説：入れ替えた','<p>決済サービスの管理画面で古いキーを失効させ、発行し直した新しいキーを、ここに保管した。前に拾われたキーは、もう使えない。</p>','ok')
+  if(S.day===24&&!demoOff())cNotes.push(i.keyRotated?note('解説：入れ替えた','<p>決済サービスの管理画面で古いキーを失効させ、発行し直した新しいキーを、ここに保管した。前に拾われたキーは、もう使えない。</p>','ok')
     :note('解説：キーの入れ替えは2か所','<p>決済サービスの管理画面で新しいキーを発行し、ここ（シークレット）に保管してから、漏れた古いキーを決済サービスで失効させる。ここのボタンで、その3つをまとめて行う（実物では、ひとつずつ確かめながら進める）。</p><p>管理画面にも、秘密の値は表示しない。名前と、いつ入れ替えたかだけを見る。</p>'));
   return h+'</div>';
 }
@@ -2203,7 +2243,7 @@ function certCloudHTML(){
   // 設置した証明書の中身（ファイルに書かれている情報）
   h+=`<div class="row"><div class="desc">3. 設置<span class="note">秘密鍵といっしょに設置済み</span></div><button class="link" data-act="reinstall">設置し直す</button></div>`;
   h+=`<div class="capanel"><p class="small muted" style="margin:0 0 6px">設置した証明書</p><div class="kv"><span>対象</span><b>${D}</b><span>発行者</span><b>${self?D+'（自己署名）':ca.n+'（中間CA：'+ca.ica+'）'}</b><span>有効期間</span><b>${self?'10年':ca.v}</b><span>ファイル</span><b>${c.installed==='fullchain'?'fullchain.crt':'server.crt'}</b></div></div>`;
-  if(!self&&S.day>=19)h+=`<div class="row"><div class="desc">有効期限<span class="note">${c.autoRenew?'90日後（期限の30日前に、自動で更新）':S.day===19?'今日まで（切れました）':'90日後'}</span></div></div>
+  if(!self&&S.day>=20)h+=`<div class="row"><div class="desc">有効期限<span class="note">${c.autoRenew?'90日後（期限の30日前に、自動で更新）':S.day===20?'今日まで（切れました）':'90日後'}</span></div></div>
     <div class="row"><div class="desc">自動更新（ACME）<span class="note">期限の30日前に、このサーバーが認証局へ申請し直し、このサーバーと入口（CDN）の両方に設置し直します。所有確認はDNSで行います（ドメインのDNSに、確認用のTXTレコードを自動で書き込みます）。オンにしたとき切れていれば、すぐに取り直します</span></div>${sw('autorenew',!!c.autoRenew,false)}</div>`;
   h+=`<div class="row"><div class="desc">HTTPSの有効化は「通信設定」で行います</div><button class="btn" data-act="sub" data-sub="net">通信設定を開く</button></div>`;
   return h+'</div>';
@@ -2223,11 +2263,11 @@ function cloudNetHTML(){
       ${ci.map(([k,n,note])=>`<label class="chk"><input type="checkbox" id="ci-${k}" data-ci="${k}" ${c.ciph[k]?'checked':''} ${c.tlsMin==='1.3'?'disabled':''}><span>${n}</span><span class="note">${note}</span></label>`).join('')}</div>`;
   }
   if(d>=3){
-    h+=`<div class="sec"${d===22&&S.phase!=='clear'?' data-focus':''}><h3>セキュリティヘッダー</h3>
+    h+=`<div class="sec"${d===23&&S.phase!=='clear'?' data-focus':''}><h3>セキュリティヘッダー</h3>
       <div class="row"><div class="desc">HSTS（HTTPSだけで開くよう記憶させる）<span class="note">${c.https?'HTTPSの応答に Strict-Transport-Security ヘッダーを付けます'+(c.redirect?'':'（http:// から https:// への転送も、あわせて有効にするのがおすすめです）'):'HTTPSを先に有効にしてください'}</span></div>${sw('hsts',c.hsts,!c.https)}</div>
       <div class="row"><label class="desc" for="hstsAge">記憶させる期間（max-age）</label>
       <select id="hstsAge" data-act="hstsAge" ${c.hsts?'':'disabled'}>${[['300','5分'],['86400','1日'],['31536000','1年']].map(([v,n])=>`<option value="${v}" ${c.hstsAge===v?'selected':''}>${n}</option>`).join('')}</select></div>
-      ${d>=22?`<div class="row"><label class="desc" for="inf-csp">CSP（読み込み元と送り先を絞る）<span class="note">Content-Security-Policy ヘッダー。サイトのすべてのページに付けます。ブラウザが、許可した場所以外のスクリプトを動かさず、送信もしません${(c.inf.csp||'none')==='none'?'':'<br><code>'+(c.inf.csp==='allow'?"script-src 'self' cdn.payments.example; connect-src 'self' api.payments.example":"script-src 'self'; connect-src 'self'")+'</code>'}</span></label>${infSel('csp',[['none','付けない'],['allow','お店と決済サービスだけ許可'],['strict','お店だけ許可']])}</div>`:''}</div>`;
+      ${d>=23?`<div class="row"><label class="desc" for="inf-csp">CSP（読み込み元と送り先を絞る）<span class="note">Content-Security-Policy ヘッダー。サイトのすべてのページに付けます。ブラウザが、許可した場所以外のスクリプトを動かさず、送信もしません${(c.inf.csp||'none')==='none'?'':'<br><code>'+(c.inf.csp==='allow'?"script-src 'self' cdn.payments.example; connect-src 'self' api.payments.example":"script-src 'self'; connect-src 'self'")+'</code>'}</span></label>${infSel('csp',[['none','付けない'],['allow','お店と決済サービスだけ許可'],['strict','お店だけ許可']])}</div>`:''}</div>`;
   }
   return h;
 }
@@ -2237,14 +2277,14 @@ function cloudHTML(g){
   const gs=g&&g.svc==='cloud'&&g.sub!==S.sub&&subs.some(x=>x[0]===g.sub)?g.sub:'';   // 小メニューに立てる矢印
   let h=`<div class="subs${gs?' has-guide':''}" role="tablist" aria-label="良えWSのメニュー">${subs.map(x=>`<button role="tab" class="sub" data-act="sub" data-sub="${x[0]}" aria-selected="${x[0]===S.sub}">${x[1]}${gs===x[0]?GUIDE:''}</button>`).join('')}</div>`;
   let pg=({cert:certCloudHTML,net:cloudNetHTML,edge:cloudEdgeHTML,waf:cloudWafHTML,fw:cloudFwHTML,vpc:cloudVpcHTML,secret:cloudSecretHTML,mon:cloudMonHTML}[S.sub]||cloudServerHTML)();
-  // 入口・WAFなど12日目からの画面は、最初の設定が小メニューのすぐ下に来る位置から見せる（その日の記録があれば、記録から）
+  // 入口・WAFなど13日目からの画面は、最初の設定が小メニューのすぐ下に来る位置から見せる（その日の記録があれば、記録から）
   if(['edge','waf','fw','vpc','secret','mon'].includes(S.sub)&&!pg.includes('data-focus'))pg=pg.replace('<div class="sec"','<div class="sec" data-focus');
   return h+pg;
 }
 /* --- Cithub（コード共有）：お店のコードの置き場所。修正は、プルリクエストの中身を見てマージする。入れた修正はコミット履歴に残る --- */
 const codeDays=()=>Object.keys(DAYS).map(Number).filter(n=>DAYS[n].fix).sort((a,b)=>a-b);
-// 暦の上の日：第4章（19日目〜）は、開店から3か月たったころの話（1日目の90日の証明書が19日目に切れる）
-const calDay=n=>n>=19?n+72:n;
+// 暦の上の日：第4章（20日目〜）は、開店から3か月たったころの話（1日目の90日の証明書が20日目に切れる）
+const calDay=n=>n>=20?n+71:n;
 const ago=n=>{const k=calDay(S.day)-calDay(n);return k<=0?'今日':k===1?'昨日':k+'日前';};
 // その日のプルリクエスト。直し方の案（fix.alts）がある日は、正しい案とよくある誤りを並べる。並び順は日ごとに決まっている（毎回同じ）
 function prList(n){
@@ -2273,7 +2313,7 @@ function hubHTML(){
   }else h+='<p class="small muted" style="padding:10px 12px;margin:0">未対応のプルリクエストはありません</p>';
   h+='</div>';
   // コミット履歴（新しい順）。前の日までは、マージした正しい修正。今日の分は、マージと取り消しの記録（S.hubLog）そのまま
-  //   修正のほかに、店長が直接入れた変更（8日目：お問い合わせフォーム。15日目に穴が見つかる）も並べる
+  //   修正のほかに、店長が直接入れた変更（8日目：お問い合わせフォーム。16日目に穴が見つかる）も並べる
   const past=days.filter(n=>n<S.day&&c.code[DAYS[n].fix.key]===DAYS[n].fix.value).map(n=>({n,k:n,t:DAYS[n].fix.label,how:'#'+prNo(n,prList(n).findIndex(p=>p.value===DAYS[n].fix.value))+' をマージ'}))
     .concat(S.day>8?[{n:8,k:8.5,t:'お問い合わせフォームを追加',how:'直接コミット'}]:[]);
   let today=(fx&&S.hubLog||[]).map((e,i)=>({n:S.day,k:S.day+i/100,t:e.t,how:e.how}));
@@ -2415,7 +2455,7 @@ function watchAttack(){
   S.advSaid=true;const n=S.day;
   say(adv,()=>{if(S.day===n&&S.tab==='net'&&S.phase==='incident'&&!evPlaying)firstAttack();});
 }
-// 12日目：ドメインが入口（CDN）を向いたら、シロが次（WAF）を案内する
+// 13日目：ドメインが入口（CDN）を向いたら、シロが次（WAF）を案内する
 function edgeSaid(){
   if(!S.cfg.inf.edge||S.saidEdge||S.phase!=='fix'||dnsTo()!=='edge')return;
   S.saidEdge=true;save();say([{who:SHIRO,t:'これで、お客さんの通信は入口を通るようになった'},{who:SHIRO,t:'『良えWS』に戻って、「WAF」のルールを決めよう'}]);
@@ -2553,7 +2593,7 @@ function showEnd(){
      生まれ：骨董市で箱ごと仕入れた中に入っていた、真っ黒な鈴。前の持ち主たちは「黒鈴」と呼んだ。鈴のある店では、夜のうちに鍵が開き、帳簿が狂い、品物が消えた（攻撃の昔版）。
        店長が白く光るまで磨き、「白くなったな。うちのお守りだ、シロ」とつぶやいた。名前と居場所をもらって、守るほうに回った（黒い帽子から白い帽子へ。ホワイトハッカー）。
        お店が危ないあいだだけ姿を持てる。ネットショップを作った夜（オープニング）に鈴が鳴ってシロが現れ、公開したときにもまた鳴る。磨くのをやめると、また黒くくすむ（手入れをやめると穴があく、と重ねる）。
-     伏線：オープニングの絵（棚の端の鈴が鳴り、シロがその上に現れる）と「ずっと前から、ここにいたよ」／公開した直後の鈴の音／お店の棚の「古い銀の鈴（非売品）」／12日目の「シロって、何者なの？」「ホワイトって、白？」／19日目の「前より薄く見える」
+     伏線：オープニングの絵（棚の端の鈴が鳴り、シロがその上に現れる）と「ずっと前から、ここにいたよ」／公開した直後の鈴の音／お店の棚の「古い銀の鈴（非売品）」／13日目の「シロって、何者なの？」「ホワイトって、白？」／20日目の「前より薄く見える」
    エンドロール：主演 → 案内役 → お客さん →（ゲスト出演）→ 攻撃者のみなさん（登場順。役名はここで初めて明かす）→ 協力 → スペシャルサンクス → 制作 → 引っかかったトラップ
      →「そして、お店は今日も営業中」→ 最後の場面（シロがひとりで現れ、震えて、黒い姿に変わって飛び去る。言葉はない）→ おわり */
 const END_CAST=[['tencho',17.5,24.5],['shiro',26,25,4]];   // 閉店後の夜。店長とシロの2人だけ
@@ -2901,7 +2941,7 @@ document.addEventListener('click',e=>{
     const r=document.querySelector('input[name="inst"]:checked');
     if(!r){S.instMsg='設置するファイルを選んでください';render();return;}
     c.installed=r.value;c.cert=true;S.instMsg='';save();render();say([{who:SHIRO,t:'設置できた。「通信設定」でHTTPSを有効にできるよ'}]);}
-  else if(a==='autorenew'){c.autoRenew=!c.autoRenew;save();render();if(c.autoRenew)say([{who:SHIRO,t:S.day===19?'自動更新オン。切れていた証明書も、すぐに取り直して、入口にも設置し直してくれた':'自動更新オン'},{who:SHIRO,t:'これからは期限の30日前に、申請から設置まで自動でやり直してくれる。更新忘れで事故る心配が減るよ'}]);}
+  else if(a==='autorenew'){c.autoRenew=!c.autoRenew;save();render();if(c.autoRenew)say([{who:SHIRO,t:S.day===20?'自動更新オン。切れていた証明書も、すぐに取り直して、入口にも設置し直してくれた':'自動更新オン'},{who:SHIRO,t:'これからは期限の30日前に、申請から設置まで自動でやり直してくれる。更新忘れで事故る心配が減るよ'}]);}
   else if(a==='https'){c.https=!c.https;if(!c.https){c.redirect=false;c.hsts=false;}save();render();}
   else if(a==='redirect'){c.redirect=!c.redirect;save();render();}   // HSTSは、HTTPSの応答に付けるヘッダー。転送とは別に設定できる
   else if(a==='hsts'){c.hsts=!c.hsts;save();render();}
@@ -2950,13 +2990,16 @@ document.addEventListener('click',e=>{
   else if(a==='sessShare'){S.sessionRes={open:true,shared:true};save();render();
     if(S.cfg.code.session!=='secure'&&!S.seenSession){S.seenSession=true;save();say([{who:SHIRO,t:'ほら、URLを渡しただけで、その人があなたとしてログインできた'},{who:SHIRO,t:'合言葉がURLに入ってるのが原因。「管理」タブの『Cithub』で直そう'}]);}}
   else if(a==='sessBack'){S.sessionRes=null;save();render();}
+  else if(a==='ssrfSet'){const el=$('ssrfUrl');if(el)el.value=b.dataset.u;}
+  else if(a==='ssrfFetch'){const el=$('ssrfUrl'),u=el?el.value:'';S.ssrfRes=Object.assign({url:u},ssrfFetch(u));save();render();
+    if(S.ssrfRes.leak&&!S.seenSsrf){S.seenSsrf=true;save();say([{who:SHIRO,t:'ほら、サーバーが自分で内部へ取りに行って、認証情報まで返ってきた'},{who:SHIRO,t:'攻撃者は、お店のサーバーを代理人にできるんだ。「管理」タブの『Cithub』で、宛先を絞ろう'}]);}}
   else if(a==='couponApply'){couponApply();}
   else if(a==='couponReset'){clearTimeout(cpnT);cpnT=0;S.couponRes=null;save();render();window.scrollTo(0,0);pcFocus($('p-shop'));}
   else if(a==='ordSet'){if(b.dataset.p!=null)S.orderPrice=Number(b.dataset.p);if(b.dataset.q!=null)S.orderQty=Number(b.dataset.q);save();render();pcReveal('.devtools');}
   else if(a==='ordBuy'){S.orderRes=computeOrder('buy');save();render();}
   else if(a==='ordSend'){S.orderRes=computeOrder('send');save();render();
     if(S.orderRes.tampered&&!S.seenTamper){S.seenTamper=true;save();say([{who:SHIRO,t:'ほら、画面では変えられない価格が、送信データを書き換えただけで通っちゃった'},{who:SHIRO,t:'お店が客の送ってきた金額を信じてるんだ。「管理」タブの『Cithub』で直そう'}]);}}
-  /* --- 12日目〜のデモ：対策は良えWSなどの設定（c.inf）を見て決まる --- */
+  /* --- 13日目〜のデモ：対策は良えWSなどの設定（c.inf）を見て決まる --- */
   else if(a==='botRun'){const mode=edgeOn()?c.inf.wafSignup:'allow',pass=mode==='allow'||mode==='count',list=[];
     if(pass)for(let i=0;i<4;i++)list.push('user'+(1000+Math.floor(Math.random()*8999))+'@tempmail.example');
     S.botRes={mode,made:pass?100:0,list};save();render();
@@ -3125,11 +3168,11 @@ title.addEventListener('keydown',e=>{
   if(window.ResizeObserver)new ResizeObserver(()=>{const l=$('netLog');if(l)l.scrollTop=l.scrollHeight;}).observe($('p-net'));
 }
 if(DEBUG)window.GSI_DEBUG={cfgForDay,dnsForDay,lastDay:LAST_DAY,music:Music};   // テスト用：n日目の朝の設定を取り出す
-// 版3（12日目以降の対策を、良えWSやおなまえや.comの設定に移した）より前の保存データ：
-// 12日目以降は設定の持ち方が違うので、その日の朝からやり直す。全部クリア済みなら、全部の対策が入った状態にする
+// 版3（13日目以降の対策を、良えWSやおなまえや.comの設定に移した）より前の保存データ：
+// 13日目以降は設定の持ち方が違うので、その日の朝からやり直す。全部クリア済みなら、全部の対策が入った状態にする
 if(S.rev<3){
   ['signup','login','dos','bots','firewall','os','thirdparty','registrar','egress'].forEach(k=>{delete S.cfg.code[k];});
-  if(S.phase==='end'||S.day>=12){
+  if(S.phase==='end'||S.day>=13){
     const end=S.phase==='end',n=end?LAST_DAY+1:S.day,keep=S.cfg.token;
     S.cfg=cfgForDay(n);if(keep)S.cfg.token=keep;setDnsForDay(n);
     if(!end){S.phase='incident';S.step=null;S.last=null;S.voices=(S.voices||[]).filter(v=>v.day<S.day);}
@@ -3137,10 +3180,12 @@ if(S.rev<3){
   S.trapsFrom=S.phase==='end'?LAST_DAY+1:Math.max(1,S.day);   // この版より前は、引っかかったトラップを数えていなかった
   S.rev=3;save();
 }
-// 版4（18日目にVPCを足した）より前の保存データ：日付はもうずらしてある。18日目を過ぎていれば、その対策が入った状態にする
-if(S.rev<4){if(S.phase==='end'||S.day>18){DAYS[18].solve(S.cfg);S.cleared=Math.max(S.cleared||0,18);}S.rev=4;save();}
-// 自動更新は19日目から出す。前の版で1日目からオンにできたセーブは、19日目の朝まではオフに戻す（19日目の前提が崩れないように）
-if(S.cfg&&(S.day<19||(S.day===19&&S.phase==='incident'))&&S.phase!=='end')S.cfg.autoRenew=false;
+// 版4（19日目にVPCを足した）より前の保存データ：日付はもうずらしてある。19日目を過ぎていれば、その対策が入った状態にする
+if(S.rev<4){if(S.phase==='end'||S.day>19){DAYS[19].solve(S.cfg);S.cleared=Math.max(S.cleared||0,19);}S.rev=4;save();}
+// 版5（12日目にSSRFを足した）より前の保存データ：日付はもうずらしてある。12日目を過ぎていれば、その対策が入った状態にする（12日目自体は「日を選ぶ」から遊べる）
+if(S.rev<5){if(S.phase==='end'||S.day>12){S.cfg.code.ssrf='allowlist';S.cleared=Math.max(S.cleared||0,12);}S.rev=5;save();}
+// 自動更新は20日目から出す。前の版で1日目からオンにできたセーブは、20日目の朝まではオフに戻す（20日目の前提が崩れないように）
+if(S.cfg&&(S.day<20||(S.day===20&&S.phase==='incident'))&&S.phase!=='end')S.cfg.autoRenew=false;
 // 記録を描けないとき：記録は消さずに残し（保存も止める）、タイトルで「読み込み直す／記録を消して、はじめから」を選んでもらう。
 //   公開した直後は、新しい index.html と古い days*.js がブラウザで混ざることがある。読み込み直せば続きから遊べることが多い
 try{render();}catch(e){loadFail=true;stale=true;S=fresh();try{render();}catch(e2){}}

@@ -189,7 +189,7 @@ cast: {
     "....KDK..KDK....",
     "....KK....KK...."
   ]},
-  sslstrip: {name:"SSLストリップ屋", role:"3・19日目", group:"attacker", rows:[
+  sslstrip: {name:"SSLストリップ屋", role:"3・20日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKDDDDDDKK...",
@@ -351,7 +351,7 @@ cast: {
     "....KDK..KDK....",
     "....KK....KK...."
   ]},
-  brute: {name:"ログイン総当たり職人", role:"13日目", group:"attacker", rows:[
+  brute: {name:"ログイン総当たり職人", role:"14日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKDDDDDDKK...",
@@ -369,7 +369,7 @@ cast: {
     "....KDK..KDK....",
     "....KK....KK...."
   ]},
-  ddos: {name:"大量アクセス請負人", role:"14日目", group:"attacker", rows:[
+  ddos: {name:"大量アクセス請負人", role:"15日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKDDDDDDKK...",
@@ -387,7 +387,7 @@ cast: {
     "....KDK..KDK....",
     "....KK....KK...."
   ]},
-  wafninja: {name:"WAFすり抜け師", role:"15日目", group:"attacker", rows:[
+  wafninja: {name:"WAFすり抜け師", role:"16日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKPPPPPPKK...",
@@ -405,7 +405,7 @@ cast: {
     "....KPK..KPK....",
     "....KK....KK...."
   ]},
-  domain: {name:"ドメイン泥棒", role:"24日目", group:"attacker", rows:[
+  domain: {name:"ドメイン泥棒", role:"25日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKDDDDDDKK...",
@@ -423,7 +423,7 @@ cast: {
     "....KDK..KDK....",
     "....KK....KK...."
   ]},
-  scanbot: {name:"古い部品狙いの自動巡回ボット", role:"20・21日目", group:"attacker", rows:[
+  scanbot: {name:"古い部品狙いの自動巡回ボット", role:"21・22日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKDDDDDDKK...",
@@ -441,7 +441,7 @@ cast: {
     "....KDK..KDK....",
     "....KK....KK...."
   ]},
-  portscan: {name:"開けっぱなしの扉探し", role:"18日目", group:"attacker", rows:[
+  portscan: {name:"開けっぱなしの扉探し", role:"19日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKDDDDDDKK...",
@@ -459,7 +459,7 @@ cast: {
     "....KDK..KDK....",
     "....KK....KK...."
   ]},
-  skimmer: {name:"カード情報スキマー", role:"22日目", group:"attacker", rows:[
+  skimmer: {name:"カード情報スキマー", role:"23日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKPPPPPPKK...",
@@ -477,7 +477,7 @@ cast: {
     "....KPK..KPK....",
     "....KK....KK...."
   ]},
-  keypick: {name:"鍵拾い屋", role:"23日目", group:"attacker", rows:[
+  keypick: {name:"鍵拾い屋", role:"24日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKDDDDDDKK...",
@@ -495,7 +495,7 @@ cast: {
     "....KDK..KDK....",
     "....KK....KK...."
   ]},
-  midnight: {name:"深夜のデータ持ち出し屋", role:"25日目", group:"attacker", rows:[
+  midnight: {name:"深夜のデータ持ち出し屋", role:"26日目", group:"attacker", rows:[
     "..K.........K...",
     "..KK.......KK...",
     "...KKPPPPPPKK...",
@@ -549,8 +549,9 @@ icons: {
 (() => {
   const C = window.GSI_SPRITES.cast, rows = C.scanbot.rows;
   Object.assign(C, {
-    fakeacct: {name:"偽アカウント量産ボット", role:"12日目", group:"attacker", rows},
-    scraper: {name:"商品ページの丸写し屋", role:"16日目", group:"attacker", rows},
-    knocker: {name:"裏口ノック屋", role:"17日目", group:"attacker", rows},
+    fakeacct: {name:"偽アカウント量産ボット", role:"13日目", group:"attacker", rows},
+    scraper: {name:"商品ページの丸写し屋", role:"17日目", group:"attacker", rows},
+    knocker: {name:"裏口ノック屋", role:"18日目", group:"attacker", rows},
+    ssrf: {name:"サーバーに取りに行かせる人", role:"12日目（再現）", group:"attacker", rows},
   });
 })();

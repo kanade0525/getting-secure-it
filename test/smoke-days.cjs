@@ -2,7 +2,7 @@
 //   ・一般のプレイヤーは、クリアした日と、その次の日だけ選べる（選んだ日の朝の設定になる）
 //   ・デバッグ（#debug／タイトルの「全4章…」を5回押す）は、どの日でも選べて、対策の場面から始められる
 //   ・どの日も「その日の朝の設定」では防げず、「次の日の朝の設定」では防げる（日を選んだ先で、ちゃんと遊べる）
-//   ・古い保存データ（12日目以降の対策がコードだった版）は、その日の朝からやり直しになる
+//   ・古い保存データ（13日目以降の対策がコードだった版）は、その日の朝からやり直しになる
 //   node test/smoke-days.cjs <index.html のあるフォルダ または URL> <スクショの出力先>
 const { chromium } = require('playwright'); const path = require('path');
 const DIR = process.argv[2], OUT = process.argv[3];
@@ -29,7 +29,7 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
   await p.screenshot({ path: OUT + '/title-390.png' });
   await p.click('.menu [data-t="days"]');
   let r = await rows(p);
-  ok('一般：0〜5日目はクリア、6日目はいまここ、7日目から先は選べない', r.length === 26 && r.slice(0, 6).every(x => !x.dis && x.s === 'クリア') && !r[6].dis && r[6].s === 'いまここ' && r.slice(7).every(x => x.dis && x.s === 'lock' && /^\d+日目$/.test(x.t)));
+  ok('一般：0〜5日目はクリア、6日目はいまここ、7日目から先は選べない', r.length === 27 && r.slice(0, 6).every(x => !x.dis && x.s === 'クリア') && !r[6].dis && r[6].s === 'いまここ' && r.slice(7).every(x => x.dis && x.s === 'lock' && /^\d+日目$/.test(x.t)));
   await p.screenshot({ path: OUT + '/days-normal.png' });
   await p.click('.dayrow[data-day="3"]'); await clear(p);
   let s = await state(p);
@@ -48,12 +48,12 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
   ok('デバッグ：タイトルに「日を選ぶ」と「デバッグ中」が出る', await p.locator('.menu [data-t="days"]').count() === 1 && /デバッグ中/.test(await p.locator('.tver').textContent()));
   await p.click('.menu [data-t="days"]');
   r = await rows(p);
-  ok('デバッグ：0〜25日目がすべて選べる', r.length === 26 && r.every(x => !x.dis));
+  ok('デバッグ：0〜26日目がすべて選べる', r.length === 27 && r.every(x => !x.dis));
   ok('デバッグ：一覧の最後に「エンディングとエンドロール」がある', await p.locator('.dayrow[data-act="ending"]').count() === 1);
   await p.screenshot({ path: OUT + '/days-debug.png' });
-  await p.check('#dbgFix'); await p.click('.dayrow[data-day="17"]'); await p.waitForTimeout(100);
+  await p.check('#dbgFix'); await p.click('.dayrow[data-day="18"]'); await p.waitForTimeout(100);
   s = await state(p);
-  ok('デバッグ：17日目の対策の場面から始まる（会話なし・16日目までの対策あり）', s.day === 17 && s.phase === 'fix' && s.cfg.inf.bot === 'challenge' && s.cfg.inf.wafRate === '2000' && s.cfg.inf.fwSsh === 'any' && s.dns.some(x => x.type === 'ALIAS' && x.value === 'pixeldo-edge.eews-cdn.example') && !s.dns.some(x => x.type === 'A' && x.name === '@') && !(await p.locator('#win').isVisible()) && s.domain === 'pixeldo.shop');
+  ok('デバッグ：18日目の対策の場面から始まる（会話なし・17日目までの対策あり）', s.day === 18 && s.phase === 'fix' && s.cfg.inf.bot === 'challenge' && s.cfg.inf.wafRate === '2000' && s.cfg.inf.fwSsh === 'any' && s.dns.some(x => x.type === 'ALIAS' && x.value === 'pixeldo-edge.eews-cdn.example') && !s.dns.some(x => x.type === 'A' && x.name === '@') && !(await p.locator('#win').isVisible()) && s.domain === 'pixeldo.shop');
   // どの日も、その日の朝の設定では防げず、次の日の朝の設定では防げる
   const plan = await p.evaluate(() => { const G = window.GSI_DEBUG, D = window.GSI_DAYS.days, out = [];
     const cfg = n => Object.assign(G.cfgForDay(n), { dnsTo: G.dnsForDay(n).type === 'ALIAS' ? 'edge' : 'server' });
@@ -67,13 +67,13 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
   ok('一般：クリア前は「エンディング」が一覧に出ない', await p.locator('.dayrow[data-act="ending"]').count() === 0);
   await p.close();
 
-  // 3c) 古い保存データ（版2：12日目以降の対策を、Cithubのコードで入れていた）
+  // 3c) 古い保存データ（版2：13日目以降の対策を、Cithubのコードで入れていた）
   const old14 = Object.assign({}, save6, { day: 14, phase: 'fix', step: undefined, cfg: Object.assign({}, SAFE, { code: { search: 'param', signup: 'verify', login: 'throttle', dos: 'shield' } }), voices: [{ who: '監視', sys: true, t: 'x', day: 13, unread: false }, { who: '監視', sys: true, t: 'y', day: 14, unread: false }] });
   p = await open('', old14); s = await state(p);
-  ok('古い記録（14日目の途中）：14日目の朝からやり直しになる', s.rev === 4 && s.day === 14 && s.phase === 'incident' && !s.step && s.voices.every(v => v.day < 14));
-  ok('古い記録：13日目までの対策は、新しい設定の形で入っている', s.cfg.inf.edge && s.cfg.inf.wafSignup === 'captcha' && s.cfg.inf.wafLogin === '100' && s.cfg.inf.wafRate === '0' && !s.cfg.code.dos && !s.cfg.code.signup && s.cfg.code.search === 'param' && s.dns.some(x => x.type === 'ALIAS' && x.value === 'pixeldo-edge.eews-cdn.example') && !s.dns.some(x => x.type === 'A' && x.value === '203.0.113.24') && s.trapsFrom === 14);
+  ok('古い記録（14日目の途中）：15日目の朝からやり直しになる', s.rev === 5 && s.day === 15 && s.phase === 'incident' && !s.step && s.voices.every(v => v.day < 15));
+  ok('古い記録：14日目までの対策は、新しい設定の形で入っている', s.cfg.inf.edge && s.cfg.inf.wafSignup === 'captcha' && s.cfg.inf.wafLogin === '100' && s.cfg.inf.wafRate === '0' && !s.cfg.code.dos && !s.cfg.code.signup && s.cfg.code.search === 'param' && s.dns.some(x => x.type === 'ALIAS' && x.value === 'pixeldo-edge.eews-cdn.example') && !s.dns.some(x => x.type === 'A' && x.value === '203.0.113.24') && s.trapsFrom === 15);
   await p.click('.menu button[data-t="cont"]'); await p.waitForTimeout(100);
-  ok('古い記録：つづきからで、14日目の朝の会話が始まる', (await p.locator('#win').isVisible()) && /落ちてる/.test(await p.locator('#winText').innerText()));
+  ok('古い記録：つづきからで、15日目の朝の会話が始まる', (await p.locator('#win').isVisible()) && /落ちてる/.test(await p.locator('#winText').innerText()));
   await p.close();
   // 入口をIPアドレスで向けていた版（版3の最初）の記録は、名前（ALIAS）に直る
   const ipEdge = Object.assign({}, save6, { rev: 3, day: 15, phase: 'fix', traps: [], dns: [{ type: 'A', name: '@', value: '198.51.100.10' }, { type: 'TXT', name: '_acme-challenge', value: 'ABCD-EFGH' }], cfg: Object.assign({}, SAFE, { inf: { edge: true, wafSignup: 'captcha' } }) });
@@ -82,7 +82,7 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
   await p.close();
   const oldEnd = Object.assign({}, save6, { day: 24, phase: 'end', cfg: Object.assign({}, SAFE, { autoRenew: true, code: { search: 'param', egress: 'monitor', registrar: 'lock' } }) });
   p = await open('', oldEnd); s = await state(p);
-  ok('古い記録（全部クリア）：クリアのまま、全部の対策が入った設定になる', s.phase === 'end' && s.cleared === 25 && s.cfg.inf.dbNet === 'private' && s.cfg.inf.alarmOut && s.cfg.inf.regLock && s.cfg.code.apikey === 'server' && !s.cfg.code.egress && s.trapsFrom === 26);
+  ok('古い記録（全部クリア）：クリアのまま、全部の対策が入った設定になる', s.phase === 'end' && s.cleared === 26 && s.cfg.inf.dbNet === 'private' && s.cfg.inf.alarmOut && s.cfg.inf.regLock && s.cfg.code.apikey === 'server' && !s.cfg.code.egress && s.trapsFrom === 27);
   // トラップを数える前の記録：エンドロールは「ひとつもなし／おみごと」ではなく「記録なし」
   await p.click('.menu button[data-t="cont"]'); await p.click('#sheet [data-act="ending"]'); await p.waitForTimeout(150);
   const talk = []; for (let i = 0; i < 40 && !(await p.locator('#roll').isVisible()); i++) { talk.push(await p.locator('#winText').innerText()); await p.click('#win', { position: { x: 24, y: 16 } }); await p.waitForTimeout(50); }
@@ -93,6 +93,11 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
   ok('全部クリアしたあとは、一般でも「エンディング」を選べる', await p.locator('.dayrow[data-act="ending"]').count() === 1);
   await p.close();
 
+  // 版4（SSRFの12日目を足す前）の記録：12日目の途中は13日目へずれ、12日目はクリア扱いで対策が入る
+  const rev4 = Object.assign({}, save6, { rev: 4, day: 12, phase: 'fix', cleared: 11, voices: [{ who: '監視', sys: true, t: 'z', day: 12, unread: false }] });
+  p = await open('', rev4); s = await state(p);
+  ok('版4の記録（12日目の途中）：13日目へずれ、SSRF対策が入って12日目クリア扱いになる', s.rev === 5 && s.day === 13 && s.cleared === 12 && s.cfg.code.ssrf === 'allowlist' && s.voices.every(v => v.day === 13));
+  await p.close();
   // 3d) 「はじめから → はい」：前の記録が、状態にも画面にも残らない（まっさらな新規と同じになる）
   const endSave = Object.assign({}, save6, { rev: 3, day: 24, phase: 'end', cleared: 24, cart: 2, shopQ: 'ロボット', traps: [{ day: 2, t: 'TLS 1.3 だけにした' }], trapsFrom: 0, chatLog: [{ who: 'シロ', t: 'まえのきろく' }], badge: { voice: true, net: true }, last: { ok: true, https: true, lines: [{ k: 'ok', t: 'まえのきろく' }] }, domain: 'maeno-kiroku.shop',
     voices: [{ who: 'たなか', t: 'まえのきろく', day: 3, unread: true }], dns: [{ type: 'ALIAS', name: '@', value: 'pixeldo-edge.eews-cdn.example' }, { type: 'TXT', name: '_acme-challenge', value: 'ABCD-EFGH' }], svc: 'cloud', sub: 'waf', cfg: Object.assign({}, SAFE, { autoRenew: true, inf: { edge: true, wafSignup: 'captcha', wafLogin: '100', regLock: true } }) });
@@ -129,7 +134,7 @@ const fails = []; const ok = (what, cond) => { console.log(cond ? 'ok  ' : 'NG  
   p = await open('', endSave); await p.click('.menu [data-t="days"]');
   ok('日を選ぶ：説明に「クリアの印と会話ログは残る／すべて消すにはタイトルのはじめから」とある', /クリアの印と会話ログは残ります/.test(await p.locator('#sheet').innerText()) && /タイトルの「はじめから」/.test(await p.locator('#sheet').innerText()));
   await p.click('.dayrow[data-day="0"]'); await p.waitForTimeout(150); await clear(p); s = await state(p);
-  ok('日を選ぶ → 0日目：0日目から遊び直せて、クリアの印・会話ログ・トラップは残り、ドメインや設定は最初に戻る', s.day === 0 && s.cleared === 25 && s.traps.length === 1 && s.chatLog.some(m => m.t === 'まえのきろく') && !s.domain && !s.dns.length && !s.cfg.https && !s.voices.length);
+  ok('日を選ぶ → 0日目：0日目から遊び直せて、クリアの印・会話ログ・トラップは残り、ドメインや設定は最初に戻る', s.day === 0 && s.cleared === 26 && s.traps.length === 1 && s.chatLog.some(m => m.t === 'まえのきろく') && !s.domain && !s.dns.length && !s.cfg.https && !s.voices.length);
   await p.goto(URL); await p.waitForTimeout(150);
   ok('日を選ぶ → 0日目：タイトルに戻っても「つづきから」があり、「はじめから」は確認を求める（記録を黙って消さない）', (await p.locator('.menu button[data-t="cont"]').count()) === 1);
   await p.click('.menu button[data-t="new"]'); ok('日を選ぶ → 0日目：「はじめから」の確認に、消えるものが書いてある', /クリアの印・会話ログ/.test(await p.locator('#title').innerText()));
