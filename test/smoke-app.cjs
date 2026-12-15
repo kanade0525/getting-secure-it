@@ -1,4 +1,4 @@
-// アプリ編（4〜11日目）の『Cithub』：同じ穴に、直し方のちがうプルリクエストが3つ並ぶ。
+// アプリ編（4〜12日目）の『Cithub』：同じ穴に、直し方のちがうプルリクエストが3つ並ぶ。
 // 確かめること（各日、その日の朝の設定・対策フェーズから）：
 //   ・プルリクエストが3つ並び、それぞれに差分が出ている
 //   ・効かない案をマージすると、ほかの2つはマージできない。確かめるとクリアにならず、トラップとして記録される
@@ -19,11 +19,11 @@ const log = (...a) => console.log('[app]', ...a);
   const plan = await (async () => {
     const p = await browser.newPage(); await p.goto(URL + '#debug');
     const r = await p.evaluate(() => { const G = window.GSI_DEBUG, D = window.GSI_DAYS.days, o = {};
-      for (let n = 4; n <= 11; n++) { const f = D[n].fix; o[n] = { cfg: G.cfgForDay(n), dns: G.dnsForDay(n), key: f.key, good: f.value, alts: (f.alts || []).map(a => a.value) }; }
+      for (let n = 4; n <= 12; n++) { const f = D[n].fix; o[n] = { cfg: G.cfgForDay(n), dns: G.dnsForDay(n), key: f.key, good: f.value, alts: (f.alts || []).map(a => a.value) }; }
       return o; });
     await p.close(); return r;
   })();
-  for (let day = 4; day <= 11; day++) {
+  for (let day = 4; day <= 12; day++) {
     if (ONLY && !ONLY.includes(day)) continue;
     ran++;
     const P = plan[day], tag = day + '日目';
@@ -43,7 +43,7 @@ const log = (...a) => console.log('[app]', ...a);
       if ((await state()).phase !== 'clear') await page.click('.tabs button[data-tab="console"]'); await page.waitForTimeout(80); await clearWin(); };   // 確かめると通信タブに移るので、管理タブへ戻る
 
     await page.goto(URL);
-    await page.evaluate(x => localStorage.setItem('gsi-demo-v2', x), JSON.stringify({ rev: 4, day, phase: 'fix', tab: 'console', voices: [], badge: {}, traps: [], cart: 0, chatLog: [], last: null, domain: 'pixeldo.shop', ds: null, whois: true, dnsOk: true, dns: [P.dns], svc: 'hub', sub: 'server', cfg: P.cfg, hubLog: [] }));
+    await page.evaluate(x => localStorage.setItem('gsi-demo-v2', x), JSON.stringify({ rev: 5, day, phase: 'fix', tab: 'console', voices: [], badge: {}, traps: [], cart: 0, chatLog: [], last: null, domain: 'pixeldo.shop', ds: null, whois: true, dnsOk: true, dns: [P.dns], svc: 'hub', sub: 'server', cfg: P.cfg, hubLog: [] }));
     await page.reload(); await page.click('.menu button[data-t="cont"]'); await clearWin();
 
     check('プルリクエストが3つ並ぶ', (await page.locator('[data-act="applyFix"]').count()) === 3 && P.alts.length === 2);
